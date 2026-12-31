@@ -2476,6 +2476,70 @@
       animation: typingPulse 1.15s ease-in-out infinite;
     }
     .pvp-chat-typing.hidden { display: none !important; }
+    .pvp-chat-typing-float {
+      position: fixed; left: 14px; bottom: 86px; z-index: 64;
+      padding: 5px 11px; border-radius: 999px;
+      background: rgba(10, 14, 24, 0.90);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #7dd3fc; font-size: 11.5px; font-style: italic; font-weight: 700;
+      backdrop-filter: blur(8px);
+      pointer-events: none;
+      animation: typingPulse 1.15s ease-in-out infinite;
+    }
+    .pvp-chat-typing-float.hidden { display: none !important; }
+    .pvp-ping-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 4px 8px; border-radius: 999px;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      font-size: 11px; font-weight: 800; color: #e2e8f0;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .pvp-ping-pill.hidden { display: none !important; }
+    .pvp-ping-pill.good { border-color: rgba(74, 222, 128, 0.55); color: #86efac; }
+    .pvp-ping-pill.mid { border-color: rgba(251, 191, 36, 0.6); color: #fde047; }
+    .pvp-ping-pill.bad { border-color: rgba(248, 113, 113, 0.65); color: #fca5a5; }
+    .pvp-score-left {
+      position: fixed; left: 10px; top: 50%; transform: translateY(-50%);
+      z-index: 25;
+      display: flex; flex-direction: column; gap: 4px;
+      min-width: 96px; max-width: 132px;
+      padding: 7px 9px; border-radius: 10px;
+      background: rgba(9, 13, 22, 0.82);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(56, 189, 248, 0.36);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
+      pointer-events: none;
+    }
+    .pvp-score-left.hidden { display: none !important; }
+    .pvp-score-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 11px; font-weight: 700; color: #e2e8f0;
+    }
+    .pvp-score-row .ps-name {
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 82px;
+    }
+    .pvp-score-row .ps-val {
+      font-size: 13px; font-weight: 900; font-variant-numeric: tabular-nums;
+      color: #fde047;
+    }
+    .pvp-score-row.opp .ps-val { color: #f87171; }
+    .pvp-score-row.me .ps-val { color: #4ade80; }
+    .pvp-score-div {
+      height: 1px; background: rgba(148, 163, 184, 0.22); margin: 1px 0;
+    }
+    .pvp-score-sub {
+      font-size: 9px; font-weight: 800; letter-spacing: 0.08em;
+      color: #7dd3fc; text-align: center; opacity: 0.85;
+    }
+    @media (max-width: 680px) {
+      .pvp-score-left { left: 6px; padding: 5px 7px; min-width: 78px; max-width: 102px; }
+      .pvp-score-row { font-size: 10px; gap: 5px; }
+      .pvp-score-row .ps-name { max-width: 58px; }
+      .pvp-ping-pill { font-size: 10px; padding: 3px 6px; }
+    }
     @keyframes typingPulse {
       0%, 100% { opacity: 0.52; }
       50% { opacity: 1; }
@@ -2599,7 +2663,8 @@
       <div class="hud-pills">
         <div class="pill" id="roundPill">HIỆP <strong>1/3</strong></div>
         <div class="pill" id="modePill">CỔ ĐIỂN</div>
-        <div class="pvp-hud-pill hidden" id="pvpHudPill">🌐 PVP ONLINE</div>
+        <div class="pvp-hud-pill hidden" id="pvpHudPill">🌐 PVP</div>
+        <div class="pvp-ping-pill hidden" id="pvpPingPill" title="Độ trễ mạng (Ping)">🟢 --ms</div>
       </div>
       <div class="top-actions">
         <button class="great-active-btn hidden" id="activeGreatBtn" type="button" title="Greatest Curse đang gánh">💀 <span id="activeGreatCount">0</span></button>
@@ -2614,6 +2679,12 @@
 
     <main class="stage-wrap">
       <canvas id="gameCanvas"></canvas>
+      <div class="pvp-score-left hidden" id="pvpScoreLeft" aria-label="Tỉ số PvP">
+        <div class="pvp-score-row opp"><span class="ps-name" id="pvpScoreOppName">Đối thủ</span><span class="ps-val" id="pvpScoreOppVal">0</span></div>
+        <div class="pvp-score-div"></div>
+        <div class="pvp-score-row me"><span class="ps-name" id="pvpScoreMeName">Bạn</span><span class="ps-val" id="pvpScoreMeVal">0</span></div>
+        <div class="pvp-score-sub" id="pvpScoreTarget">CHẠM 3</div>
+      </div>
 
       <div class="stage-hud">
         <div style="grid-area: spacer;"></div>
@@ -2824,6 +2895,7 @@
   </div>
 
   <!-- Incoming Room Invite Toast -->
+  <div class="pvp-chat-typing-float hidden" id="pvpChatTypingFloat"></div>
   <div class="pvp-chat-panel hidden" id="pvpChatPanel" aria-label="Trò chuyện PvP">
     <div class="pvp-chat-head">
       <span>💬 TRÒ CHUYỆN TRỰC TIẾP</span>
@@ -5177,23 +5249,29 @@
         if (state.playerHp <= 0) {
           if (typeof pvp !== 'undefined' && pvp.active && pvp.role === 'host') {
             stopTurnTimer();
-            pvp.guestWins = (pvp.guestWins || 0) + 1;
+            const prevH = pvp.hostWins || 0;
+            const prevG = pvp.guestWins || 0;
+            pvp.guestWins = prevG + 1;
             const hN = pvp.myName || 'Chủ phòng';
             const gN = pvp.oppName || 'Khách';
             const tgt = pvp.targetWins || 3;
+            triggerPvpScoreboardSeq(hN, gN, prevH, prevG, prevH, pvp.guestWins, tgt, 'guest');
             if (pvp.guestWins >= tgt) {
               pvp.pvpWinner = 'guest';
-              pvpBroadcastSync(true);
-              finishGame(false);
+              state.busy = true;
+              renderUI();
+              later(() => {
+                pvpBroadcastSync(true);
+                finishGame(false);
+              }, 3100);
               return true;
             }
             const nextRound = state.round + 1;
             setNarration(`${gN} hạ gục ${hN}! Tỉ số: ${hN} ${pvp.hostWins} - ${pvp.guestWins} ${gN} (chạm ${tgt} thắng). Sang Hiệp ${nextRound}...`);
-            addFloatingText(`${gN} +1 ĐIỂM`, W * 0.5, H * 0.5, '#ff6959');
             state.busy = true;
             renderUI();
             pvpBroadcastSync(true);
-            later(() => startRound(nextRound), 1800);
+            later(() => startRound(nextRound), 3150);
             return true;
           }
           finishGame(false);
@@ -5210,23 +5288,29 @@
           stopTurnTimer();
           state.stats.roundsCleared++;
           if (typeof pvp !== 'undefined' && pvp.active && pvp.role === 'host') {
-            pvp.hostWins = (pvp.hostWins || 0) + 1;
+            const prevH = pvp.hostWins || 0;
+            const prevG = pvp.guestWins || 0;
+            pvp.hostWins = prevH + 1;
             const hN = pvp.myName || 'Chủ phòng';
             const gN = pvp.oppName || 'Khách';
             const tgt = pvp.targetWins || 3;
+            triggerPvpScoreboardSeq(hN, gN, prevH, prevG, pvp.hostWins, prevG, tgt, 'host');
             if (pvp.hostWins >= tgt) {
               pvp.pvpWinner = 'host';
-              pvpBroadcastSync(true);
-              finishGame(true);
+              state.busy = true;
+              renderUI();
+              later(() => {
+                pvpBroadcastSync(true);
+                finishGame(true);
+              }, 3100);
               return true;
             }
             const nextRound = state.round + 1;
             setNarration(`${hN} hạ gục ${gN}! Tỉ số: ${hN} ${pvp.hostWins} - ${pvp.guestWins} ${gN} (chạm ${tgt} thắng). Sang Hiệp ${nextRound}...`);
-            addFloatingText(`${hN} +1 ĐIỂM`, W * 0.5, H * 0.5, '#4ade80');
             state.busy = true;
             renderUI();
             pvpBroadcastSync(true);
-            later(() => startRound(nextRound), 1800);
+            later(() => startRound(nextRound), 3150);
             return true;
           }
           if (state.mode === 'classic' && state.round >= state.maxRounds) {
@@ -11699,6 +11783,200 @@
         ctx.restore();
       }
 
+      function triggerPvpScoreboardSeq(hostName, guestName, prevH, prevG, newH, newG, targetWins, scorer, _fromNet = false) {
+        fx.pvpScoreboardSeq = {
+          hostName: String(hostName || 'Chủ phòng').slice(0, 16),
+          guestName: String(guestName || 'Khách').slice(0, 16),
+          prevH: Number(prevH) || 0,
+          prevG: Number(prevG) || 0,
+          newH: Number(newH) || 0,
+          newG: Number(newG) || 0,
+          targetWins: Number(targetWins) || 3,
+          scorer: scorer === 'host' ? 'host' : 'guest',
+          t: 0,
+          dur: 3.05,
+          clicked: false
+        };
+        if (!_fromNet && typeof pvp !== 'undefined' && pvp.active && pvp.role === 'host') {
+          pvpSend({
+            type: 'fx_scoreboard',
+            hostName: fx.pvpScoreboardSeq.hostName,
+            guestName: fx.pvpScoreboardSeq.guestName,
+            prevHostWins: fx.pvpScoreboardSeq.prevH,
+            prevGuestWins: fx.pvpScoreboardSeq.prevG,
+            hostWins: fx.pvpScoreboardSeq.newH,
+            guestWins: fx.pvpScoreboardSeq.newG,
+            targetWins: fx.pvpScoreboardSeq.targetWins,
+            scorer: fx.pvpScoreboardSeq.scorer
+          });
+        }
+      }
+
+      function drawPvpScoreboardSeq(dt) {
+        const s = fx.pvpScoreboardSeq;
+        if (!s) return;
+        s.t += dt;
+        if (s.t >= s.dur) {
+          fx.pvpScoreboardSeq = null;
+          return;
+        }
+        if (!s.clicked && s.t >= 0.85) {
+          s.clicked = true;
+          try { if (typeof Sound.playDialClick === 'function') Sound.playDialClick(); } catch (_) {}
+          fx.screenShake = Math.max(fx.screenShake || 0, 5);
+        }
+
+        // Slide in (0..0.55), hold with stacked flip (0.55..2.40), retract (2.40..3.05)
+        let prog = 1;
+        if (s.t < 0.55) {
+          const p = s.t / 0.55;
+          prog = 1 - Math.pow(1 - p, 3);
+        } else if (s.t > 2.40) {
+          const p = (s.t - 2.40) / 0.65;
+          prog = 1 - p * p;
+        }
+
+        const bw = Math.min(390, Math.max(255, W * 0.62));
+        const bh = 152;
+        const targetY = H * 0.40;
+        const startY = -bh - 90;
+        const cx = W * 0.5;
+        const cy = startY + (targetY - startY) * prog;
+
+        ctx.save();
+        // Slight dim behind scoreboard
+        ctx.fillStyle = `rgba(3, 6, 12, ${0.42 * prog})`;
+        ctx.fillRect(0, 0, W, H);
+
+        // Articulated robotic arm coming from the top edge
+        const armTopY = -12;
+        const gripY = cy - bh * 0.5;
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 22;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(cx, armTopY);
+        ctx.lineTo(cx, gripY + 4);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 8;
+        ctx.beginPath();
+        ctx.moveTo(cx - 5, armTopY);
+        ctx.lineTo(cx - 5, gripY + 4);
+        ctx.stroke();
+
+        // Hydraulic side pistons
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(cx - 26, Math.max(armTopY, gripY - 68));
+        ctx.lineTo(cx - 18, gripY + 2);
+        ctx.moveTo(cx + 26, Math.max(armTopY, gripY - 68));
+        ctx.lineTo(cx + 18, gripY + 2);
+        ctx.stroke();
+
+        // Mechanical claw bracket gripping the scoreboard
+        ctx.fillStyle = '#1e293b';
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(cx - 52, gripY - 12, 104, 18, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        // Rivet joint
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.arc(cx, gripY - 3, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath(); ctx.arc(cx, gripY - 3, 2.2, 0, Math.PI * 2); ctx.fill();
+
+        // Outer electronic LED scoreboard casing
+        const x0 = cx - bw * 0.5, y0 = cy - bh * 0.5;
+        ctx.fillStyle = 'rgba(0,0,0,0.55)';
+        ctx.beginPath(); ctx.roundRect(x0 + 6, y0 + 10, bw, bh, 16); ctx.fill();
+
+        const bg = ctx.createLinearGradient(x0, y0, x0, y0 + bh);
+        bg.addColorStop(0, '#0f172a');
+        bg.addColorStop(1, '#020617');
+        ctx.fillStyle = bg;
+        ctx.strokeStyle = s.t >= 0.85 && s.t <= 1.55 ? '#fbbf24' : '#38bdf8';
+        ctx.lineWidth = 2.8;
+        ctx.beginPath(); ctx.roundRect(x0, y0, bw, bh, 14); ctx.fill(); ctx.stroke();
+
+        // Header strip
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+        ctx.beginPath(); ctx.roundRect(x0 + 8, y0 + 8, bw - 16, 26, 8); ctx.fill();
+        ctx.fillStyle = '#7dd3fc';
+        ctx.font = '800 11px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`BẢNG TỈ SỐ · CHẠM ${s.targetWins}`, cx, y0 + 25);
+
+        // Two player columns
+        const leftX = cx - bw * 0.27;
+        const rightX = cx + bw * 0.27;
+
+        const drawScoreDigit = (px, py, oldVal, newVal, isScorer, color) => {
+          ctx.save();
+          // Clip slot for stacked vertical flip
+          ctx.beginPath();
+          ctx.roundRect(px - 32, py - 30, 64, 58, 10);
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+          ctx.fill();
+          ctx.strokeStyle = isScorer && s.t >= 0.85 ? color : 'rgba(148,163,184,0.28)';
+          ctx.lineWidth = isScorer && s.t >= 0.85 ? 2.4 : 1.2;
+          ctx.stroke();
+          ctx.clip();
+
+          ctx.textAlign = 'center';
+          ctx.font = '900 42px Inter, sans-serif';
+          if (!isScorer || s.t < 0.85) {
+            ctx.fillStyle = color;
+            ctx.fillText(String(oldVal), px, py + 14);
+          } else {
+            const fp = Math.min(1, (s.t - 0.85) / 0.42);
+            const ease = 1 - Math.pow(1 - fp, 3);
+            // Old digit stacks upward and fades out
+            if (fp < 1) {
+              ctx.globalAlpha = Math.max(0, 1 - fp * 1.2);
+              ctx.fillStyle = color;
+              ctx.fillText(String(oldVal), px, py + 14 - ease * 46);
+            }
+            // New digit drops/stacks down into place with bright highlight
+            ctx.globalAlpha = Math.min(1, fp * 1.4);
+            ctx.fillStyle = fp < 0.55 ? '#fef08a' : color;
+            ctx.fillText(String(newVal), px, py + 14 + (1 - ease) * 46);
+          }
+          ctx.restore();
+        };
+
+        // Player names
+        ctx.font = '800 13px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = s.scorer === 'host' && s.t >= 0.85 ? '#86efac' : '#e2e8f0';
+        ctx.fillText(s.hostName, leftX, y0 + 54);
+        ctx.fillStyle = s.scorer === 'guest' && s.t >= 0.85 ? '#fca5a5' : '#e2e8f0';
+        ctx.fillText(s.guestName, rightX, y0 + 54);
+
+        // Center VS dash
+        ctx.fillStyle = '#64748b';
+        ctx.font = '900 28px Inter, sans-serif';
+        ctx.fillText('–', cx, y0 + 104);
+
+        drawScoreDigit(leftX, y0 + 96, s.prevH, s.newH, s.scorer === 'host', '#4ade80');
+        drawScoreDigit(rightX, y0 + 96, s.prevG, s.newG, s.scorer === 'guest', '#f87171');
+
+        // Footer flash for scorer
+        if (s.t >= 0.85) {
+          const winnerName = s.scorer === 'host' ? s.hostName : s.guestName;
+          ctx.fillStyle = s.scorer === 'host' ? '#4ade80' : '#fca5a5';
+          ctx.font = '800 11.5px Inter, sans-serif';
+          ctx.fillText(`⚡ ${winnerName.toUpperCase()} +1 ĐIỂM`, cx, y0 + bh - 12);
+        }
+
+        ctx.restore();
+      }
+
       function drawIdmSequence(dt) {
         const s = fx.idmSeq;
         if (!s) return;
@@ -12859,6 +13137,7 @@
         drawItemAnims(dt);
         drawBurnerSequence(dt);
         drawIdmSequence(dt);
+        drawPvpScoreboardSeq(dt);
         drawChoice10Sequence(dt);
 
         if (fx.defibAnim > 0) {
@@ -13571,9 +13850,17 @@
         chatForm: document.getElementById('pvpChatForm'),
         chatInput: document.getElementById('pvpChatInput'),
         chatTyping: document.getElementById('pvpChatTyping'),
+        chatTypingFloat: document.getElementById('pvpChatTypingFloat'),
         forfeitBanner: document.getElementById('pvpForfeitBanner'),
         forfeitText: document.getElementById('pvpForfeitText'),
-        forfeitCloseBtn: document.getElementById('pvpForfeitCloseBtn')
+        forfeitCloseBtn: document.getElementById('pvpForfeitCloseBtn'),
+        pingPill: document.getElementById('pvpPingPill'),
+        scoreLeft: document.getElementById('pvpScoreLeft'),
+        scoreOppName: document.getElementById('pvpScoreOppName'),
+        scoreOppVal: document.getElementById('pvpScoreOppVal'),
+        scoreMeName: document.getElementById('pvpScoreMeName'),
+        scoreMeVal: document.getElementById('pvpScoreMeVal'),
+        scoreTarget: document.getElementById('pvpScoreTarget')
       };
 
       function genPvpCode() {
@@ -13597,6 +13884,7 @@
         if (!pvpEls.pill) return;
         if (!pvp.active) {
           pvpEls.pill.classList.add('hidden');
+          stopPvpPingMonitor();
           return;
         }
         pvpEls.pill.classList.remove('hidden');
@@ -13605,7 +13893,59 @@
         const oppN = pvp.oppName || '...';
         const myW = pvp.role === 'host' ? (pvp.hostWins || 0) : (pvp.guestWins || 0);
         const oppW = pvp.role === 'host' ? (pvp.guestWins || 0) : (pvp.hostWins || 0);
-        pvpEls.pill.textContent = `🌐 ${pvp.roomCode} · ${myN} ${myW} - ${oppW} ${oppN}`;
+        pvpEls.pill.textContent = `🌐 ${pvp.roomCode}`;
+        if (pvpEls.pingPill) pvpEls.pingPill.classList.remove('hidden');
+        if (pvpEls.scoreLeft) {
+          pvpEls.scoreLeft.classList.remove('hidden');
+          if (pvpEls.scoreOppName) pvpEls.scoreOppName.textContent = oppN;
+          if (pvpEls.scoreOppVal) pvpEls.scoreOppVal.textContent = String(oppW);
+          if (pvpEls.scoreMeName) pvpEls.scoreMeName.textContent = myN;
+          if (pvpEls.scoreMeVal) pvpEls.scoreMeVal.textContent = String(myW);
+          if (pvpEls.scoreTarget) pvpEls.scoreTarget.textContent = `CHẠM ${pvp.targetWins || 3}`;
+        }
+        startPvpPingMonitor();
+      }
+      function setPvpPingDisplay(ms) {
+        if (!pvpEls.pingPill) return;
+        pvpEls.pingPill.classList.remove('good', 'mid', 'bad');
+        if (typeof ms !== 'number' || !Number.isFinite(ms)) {
+          pvpEls.pingPill.textContent = '🟢 --ms';
+          return;
+        }
+        const rounded = Math.max(1, Math.round(ms));
+        if (rounded < 100) {
+          pvpEls.pingPill.classList.add('good');
+          pvpEls.pingPill.textContent = `🟢 ${rounded}ms`;
+        } else if (rounded < 250) {
+          pvpEls.pingPill.classList.add('mid');
+          pvpEls.pingPill.textContent = `🟡 ${rounded}ms`;
+        } else {
+          pvpEls.pingPill.classList.add('bad');
+          pvpEls.pingPill.textContent = `🔴 ${rounded}ms`;
+        }
+      }
+      function stopPvpPingMonitor() {
+        if (pvp._pingTimer) { clearInterval(pvp._pingTimer); pvp._pingTimer = null; }
+        if (pvpEls.pingPill) pvpEls.pingPill.classList.add('hidden');
+        if (pvpEls.scoreLeft) pvpEls.scoreLeft.classList.add('hidden');
+      }
+      function measurePvpPingOnce() {
+        if (!pvp.active || !pvp.roomRef) return;
+        const t0 = performance.now ? performance.now() : Date.now();
+        try {
+          pvp.roomRef.child('ping/' + (pvp.role || 'peer')).set(Date.now()).then(() => {
+            const t1 = performance.now ? performance.now() : Date.now();
+            setPvpPingDisplay(t1 - t0);
+          }).catch(() => {});
+        } catch (_) {}
+      }
+      function startPvpPingMonitor() {
+        if (pvp._pingTimer || !pvp.roomRef) return;
+        measurePvpPingOnce();
+        pvp._pingTimer = setInterval(() => {
+          if (!pvp.active || !pvp.roomRef) { stopPvpPingMonitor(); return; }
+          measurePvpPingOnce();
+        }, 3500);
       }
 
       function getPvpRtdb() {
@@ -13953,6 +14293,18 @@
       }
 
       function pvpCleanup() {
+        const _prevRole = pvp.role;
+        const _prevRef = pvp.roomRef;
+        if (_prevRef && !pvp._skipStatusWrite) {
+          try {
+            if (_prevRole === 'host') {
+              _prevRef.child('meta/status').set('closed');
+            } else if (_prevRole === 'guest') {
+              _prevRef.child('meta/status').set('guest_left');
+            }
+            _prevRef.child('meta/status').onDisconnect().cancel();
+          } catch (_) {}
+        }
         pvp.active = false;
         pvp.role = null;
         pvp.roomCode = '';
@@ -13970,16 +14322,7 @@
           clearTimeout(pvp._syncTimer);
           pvp._syncTimer = null;
         }
-        if (pvp.roomRef) {
-          try {
-            if (pvp.role === 'host') {
-              pvp.roomRef.child('meta/status').set('closed');
-            } else if (pvp.role === 'guest') {
-              pvp.roomRef.child('meta/status').set('guest_left');
-            }
-          } catch (_) {}
-          pvp.roomRef = null;
-        }
+        pvp.roomRef = null;
         if (pvp.conn) { try { pvp.conn.close(); } catch (_) {} pvp.conn = null; }
         if (pvp.peer) { try { pvp.peer.destroy(); } catch (_) {} pvp.peer = null; }
         if (pvpEls.codeRow) pvpEls.codeRow.classList.add('hidden');
@@ -13989,6 +14332,7 @@
         if (pvpEls.chatBadge) { pvpEls.chatBadge.textContent = '0'; pvpEls.chatBadge.classList.add('hidden'); }
         if (pvpEls.chatList) pvpEls.chatList.innerHTML = '';
         if (pvpEls.chatTyping) { pvpEls.chatTyping.textContent = ''; pvpEls.chatTyping.classList.add('hidden'); }
+        if (pvpEls.chatTypingFloat) { pvpEls.chatTypingFloat.textContent = ''; pvpEls.chatTypingFloat.classList.add('hidden'); }
         if (pvp._oppTypingTimer) { clearTimeout(pvp._oppTypingTimer); pvp._oppTypingTimer = null; }
         if (pvp._myTypingStopTimer) { clearTimeout(pvp._myTypingStopTimer); pvp._myTypingStopTimer = null; }
         updatePvpPill();
@@ -14037,6 +14381,7 @@
           if (willOpen) {
             pvp.unreadChat = 0;
             if (pvpEls.chatBadge) { pvpEls.chatBadge.textContent = '0'; pvpEls.chatBadge.classList.add('hidden'); }
+            if (pvpEls.chatTypingFloat) pvpEls.chatTypingFloat.classList.add('hidden');
             if (pvpEls.chatList) pvpEls.chatList.scrollTop = pvpEls.chatList.scrollHeight;
             if (pvpEls.chatInput) setTimeout(() => { try { pvpEls.chatInput.focus(); } catch (_) {} }, 60);
           }
@@ -14048,31 +14393,42 @@
         });
       }
       function setOppTypingIndicator(senderName, isTyping) {
-        if (!pvpEls.chatTyping) return;
         if (pvp._oppTypingTimer) { clearTimeout(pvp._oppTypingTimer); pvp._oppTypingTimer = null; }
         if (!isTyping) {
-          pvpEls.chatTyping.textContent = '';
-          pvpEls.chatTyping.classList.add('hidden');
+          if (pvpEls.chatTyping) { pvpEls.chatTyping.textContent = ''; pvpEls.chatTyping.classList.add('hidden'); }
+          if (pvpEls.chatTypingFloat) { pvpEls.chatTypingFloat.textContent = ''; pvpEls.chatTypingFloat.classList.add('hidden'); }
           return;
         }
         const nick = String(senderName || pvp.oppName || 'Đối thủ').trim().slice(0, 24);
-        pvpEls.chatTyping.textContent = `${nick} đang nhập...`;
-        pvpEls.chatTyping.classList.remove('hidden');
+        const label = `${nick} đang nhập...`;
+        if (pvpEls.chatTyping) {
+          pvpEls.chatTyping.textContent = label;
+          pvpEls.chatTyping.classList.remove('hidden');
+        }
+        const panelClosed = !pvpEls.chatPanel || pvpEls.chatPanel.classList.contains('hidden');
+        if (pvpEls.chatTypingFloat) {
+          pvpEls.chatTypingFloat.textContent = `💬 ${label}`;
+          pvpEls.chatTypingFloat.classList.toggle('hidden', !panelClosed);
+        }
         pvp._oppTypingTimer = setTimeout(() => {
-          if (pvpEls.chatTyping) {
-            pvpEls.chatTyping.textContent = '';
-            pvpEls.chatTyping.classList.add('hidden');
-          }
+          if (pvpEls.chatTyping) { pvpEls.chatTyping.textContent = ''; pvpEls.chatTyping.classList.add('hidden'); }
+          if (pvpEls.chatTypingFloat) { pvpEls.chatTypingFloat.textContent = ''; pvpEls.chatTypingFloat.classList.add('hidden'); }
           pvp._oppTypingTimer = null;
-        }, 3000);
+        }, 3200);
       }
       function sendMyTypingState(isTyping) {
         if (!pvp.active) return;
         const now = Date.now();
-        if (isTyping && now - (pvp._lastTypingSentAt || 0) < 1200) return;
-        if (isTyping) pvp._lastTypingSentAt = now;
-        else pvp._lastTypingSentAt = 0;
-        pvpSend({ type: 'chat_typing', name: pvp.myName || getLocalPvpNickname(), typing: !!isTyping });
+        if (isTyping && now - (pvp._lastTypingSentAt || 0) < 800) return;
+        pvp._lastTypingSentAt = isTyping ? now : 0;
+        const name = pvp.myName || getLocalPvpNickname();
+        if (pvp.roomRef && (pvp.role === 'host' || pvp.role === 'guest')) {
+          try {
+            pvp.roomRef.child('typing/' + pvp.role).set({ name, typing: !!isTyping, ts: now });
+          } catch (_) {}
+          return;
+        }
+        pvpSend({ type: 'chat_typing', name, typing: !!isTyping });
       }
       if (pvpEls.chatInput) {
         pvpEls.chatInput.addEventListener('input', () => {
@@ -14118,6 +14474,13 @@
               renderUI();
               if (pvp.role === 'host') pvpBroadcastSync(true);
             }
+          } else if (msg.type === 'fx_scoreboard' && pvp.role === 'guest') {
+            triggerPvpScoreboardSeq(
+              msg.hostName, msg.guestName,
+              msg.prevHostWins, msg.prevGuestWins,
+              msg.hostWins, msg.guestWins,
+              msg.targetWins, msg.scorer, true
+            );
           } else if (msg.type === 'opponent_left' && pvp.active) {
             leavePvpRoomToMenu('⚠️ Đối thủ đã bỏ cuộc', true);
           } else if (msg.type === 'chat_typing') {
@@ -14359,6 +14722,15 @@
               metaRef.on('value', onMeta);
               pvp.unsubs.push(() => metaRef.off('value', onMeta));
 
+              const oppTypingRef = rRef.child('typing/guest');
+              const onOppTyping = (tsnap) => {
+                const tv = tsnap.val();
+                if (!tv) { setOppTypingIndicator('', false); return; }
+                setOppTypingIndicator(tv.name || pvp.oppName || 'Đối thủ', !!tv.typing);
+              };
+              oppTypingRef.on('value', onOppTyping);
+              pvp.unsubs.push(() => oppTypingRef.off('value', onOppTyping));
+
               const inRef = rRef.child('toHost');
               const onIn = (snap) => {
                 const msg = snap.val();
@@ -14441,6 +14813,15 @@
               };
               syncRef.on('value', onSync);
               pvp.unsubs.push(() => syncRef.off('value', onSync));
+
+              const hostTypingRef = rRef.child('typing/host');
+              const onHostTyping = (tsnap) => {
+                const tv = tsnap.val();
+                if (!tv) { setOppTypingIndicator('', false); return; }
+                setOppTypingIndicator(tv.name || pvp.oppName || 'Đối thủ', !!tv.typing);
+              };
+              hostTypingRef.on('value', onHostTyping);
+              pvp.unsubs.push(() => hostTypingRef.off('value', onHostTyping));
 
               const outRef = rRef.child('toGuest');
               const onOut = (s) => {
