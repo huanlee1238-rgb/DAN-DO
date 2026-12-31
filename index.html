@@ -2651,15 +2651,43 @@
     }
     .pvp-score-left {
       position: fixed !important;
-      left: 12px !important;
-      top: 58px !important;
-      transform: none !important;
-      border-color: rgba(56, 189, 248, 0.34) !important;
-      min-width: 108px;
-      max-width: 146px;
-      padding: 7px 10px;
-      border-radius: 11px;
-      gap: 4px;
+      left: 50% !important;
+      right: auto !important;
+      top: 52px !important;
+      z-index: 45 !important;
+      transform: translateX(-50%) !important;
+      display: inline-flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 8px !important;
+      min-width: 0 !important;
+      max-width: min(94vw, 440px) !important;
+      padding: 4px 10px !important;
+      border-radius: 999px !important;
+      border-color: rgba(56, 189, 248, 0.48) !important;
+      white-space: nowrap !important;
+    }
+    .pvp-score-left.hidden { display: none !important; }
+    .pvp-score-left .pvp-score-row {
+      display: inline-flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      gap: 5px !important;
+      font-size: 11.5px !important;
+    }
+    .pvp-score-left .pvp-score-row.opp { flex-direction: row-reverse !important; }
+    .pvp-score-left .pvp-score-row .ps-name { max-width: 92px !important; }
+    .pvp-score-left .pvp-score-div {
+      width: 1px !important; height: 14px !important; margin: 0 2px !important;
+    }
+    .pvp-score-left .pvp-score-sub {
+      font-size: 9.5px !important; letter-spacing: 0.05em !important;
+      padding: 1px 6px; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+    }
+    .pvp-score-left .pvp-ping-pill {
+      margin-top: 0 !important; padding: 1px 7px !important; font-size: 10.5px !important;
     }
     .stage-hud .status-banner {
       max-width: min(560px, calc(100vw - 260px));
@@ -2673,13 +2701,13 @@
     }
     @media (max-width: 680px) {
       .pvp-score-left {
-        left: 8px !important;
-        top: 50px !important;
-        min-width: 82px;
-        max-width: 108px;
-        padding: 5px 7px;
-        border-radius: 9px;
+        left: 50% !important;
+        top: 48px !important;
+        padding: 3px 8px !important;
+        gap: 6px !important;
       }
+      .pvp-score-left .pvp-score-row .ps-name { max-width: 58px !important; }
+      .pvp-score-left .pvp-score-sub { display: none !important; }
       .stage-hud .status-banner {
         max-width: calc(100vw - 178px);
       }
@@ -2700,13 +2728,12 @@
     }
     @media (max-height: 520px) and (orientation: landscape) {
       .pvp-score-left {
-        top: 44px !important;
-        left: 8px !important;
-        padding: 4px 7px;
-        min-width: 76px;
-        max-width: 104px;
-        gap: 2px;
+        left: 50% !important;
+        top: 42px !important;
+        padding: 2px 8px !important;
+        gap: 5px !important;
       }
+      .pvp-score-left .pvp-score-sub { display: none !important; }
       .pvp-score-row { font-size: 10px; }
       .pvp-score-row .ps-val { font-size: 11.5px; }
       .pvp-score-sub { font-size: 8.5px; }
@@ -2758,13 +2785,7 @@
 
     <main class="stage-wrap">
       <canvas id="gameCanvas"></canvas>
-      <div class="pvp-score-left hidden" id="pvpScoreLeft" aria-label="Tỉ số PvP">
-        <div class="pvp-score-row opp"><span class="ps-name" id="pvpScoreOppName">Đối thủ</span><span class="ps-val" id="pvpScoreOppVal">0</span></div>
-        <div class="pvp-score-div"></div>
-        <div class="pvp-score-row me"><span class="ps-name" id="pvpScoreMeName">Bạn</span><span class="ps-val" id="pvpScoreMeVal">0</span></div>
-        <div class="pvp-score-sub" id="pvpScoreTarget">CHẠM 3</div>
-        <div class="pvp-ping-pill hidden" id="pvpPingPill" title="Độ trễ mạng (Ping)">🟢 --ms</div>
-      </div>
+
 
       <div class="stage-hud">
         <div style="grid-area: spacer;"></div>
@@ -2975,7 +2996,14 @@
   </div>
 
   <!-- Incoming Room Invite Toast -->
-  <div class="pvp-chat-typing-float hidden" id="pvpChatTypingFloat"></div>
+<div class="pvp-score-left hidden" id="pvpScoreLeft" aria-label="Tỉ số PvP">
+        <div class="pvp-score-row opp"><span class="ps-name" id="pvpScoreOppName">Đối thủ</span><span class="ps-val" id="pvpScoreOppVal">0</span></div>
+        <div class="pvp-score-div"></div>
+        <div class="pvp-score-row me"><span class="ps-name" id="pvpScoreMeName">Bạn</span><span class="ps-val" id="pvpScoreMeVal">0</span></div>
+        <div class="pvp-score-sub" id="pvpScoreTarget">CHẠM 3</div>
+        <div class="pvp-ping-pill hidden" id="pvpPingPill" title="Độ trễ mạng (Ping)">🟢 --ms</div>
+      </div>
+    <div class="pvp-chat-typing-float hidden" id="pvpChatTypingFloat"></div>
   <div class="pvp-chat-panel hidden" id="pvpChatPanel" aria-label="Trò chuyện PvP">
     <div class="pvp-chat-head">
       <span>💬 TRÒ CHUYỆN TRỰC TIẾP</span>
