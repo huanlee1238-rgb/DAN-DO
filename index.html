@@ -2325,6 +2325,40 @@
       color: #fca5a5 !important;
       background: rgba(127, 29, 29, 0.35) !important;
     }
+    #endOverlay.end-win {
+      background: radial-gradient(circle at 50% 35%, rgba(251, 191, 36, 0.22), rgba(5, 16, 12, 0.90) 68%);
+    }
+    #endOverlay.end-win .modal {
+      border: 1.5px solid rgba(251, 191, 36, 0.65);
+      box-shadow: 0 0 42px rgba(251, 191, 36, 0.22), 0 24px 60px rgba(0, 0, 0, 0.72);
+    }
+    #endOverlay.end-win #endKicker { color: #fde047; }
+    #endOverlay.end-win #endTitle { color: #fef08a; text-shadow: 0 0 18px rgba(251, 191, 36, 0.45); }
+    #endOverlay.end-win .end-hero-icon {
+      display: block; font-size: 52px; line-height: 1; margin-bottom: 8px;
+      filter: drop-shadow(0 0 14px rgba(251, 191, 36, 0.6));
+    }
+    #endOverlay.end-lose {
+      background: radial-gradient(circle at 50% 35%, rgba(220, 38, 38, 0.26), rgba(10, 4, 6, 0.93) 68%);
+    }
+    #endOverlay.end-lose .modal {
+      border: 1.5px solid rgba(248, 113, 113, 0.60);
+      box-shadow: 0 0 42px rgba(220, 38, 38, 0.25), 0 24px 60px rgba(0, 0, 0, 0.78);
+    }
+    #endOverlay.end-lose #endKicker { color: #f87171; }
+    #endOverlay.end-lose #endTitle { color: #fecaca; text-shadow: 0 0 18px rgba(239, 68, 68, 0.45); }
+    #endOverlay.end-lose .end-hero-icon {
+      display: block; font-size: 52px; line-height: 1; margin-bottom: 8px;
+      filter: drop-shadow(0 0 14px rgba(239, 68, 68, 0.55));
+    }
+    .end-rematch-status {
+      font-size: 13px; font-weight: 700; color: #fde047;
+      margin: -4px 0 10px; min-height: 18px; text-align: center;
+    }
+    .end-rematch-status.hidden { display: none !important; }
+    .end-actions-row {
+      display: flex; flex-direction: column; gap: 8px; width: 100%;
+    }
     .pvp-top-leave-btn:hover {
       background: rgba(185, 28, 28, 0.55) !important;
       border-color: rgba(252, 165, 165, 0.85) !important;
@@ -2685,6 +2719,7 @@
   <!-- End Modal -->
   <div class="overlay hidden" id="endOverlay">
     <div class="modal">
+      <span class="end-hero-icon" id="endHeroIcon">🏆</span>
       <div class="modal-kicker" id="endKicker">KẾT THÚC VÁN</div>
       <h2 id="endTitle">BẠN ĐÃ THẮNG</h2>
       <p id="endDesc">Dealer gục ngã trong bóng tối.</p>
@@ -2706,7 +2741,11 @@
           <div class="lbl">Vật phẩm đã dùng</div>
         </div>
       </div>
-      <button class="primary-btn" id="restartBtn" type="button">CHƠI LẠI</button>
+      <div class="end-rematch-status hidden" id="endRematchStatus"></div>
+      <div class="end-actions-row">
+        <button class="primary-btn" id="restartBtn" type="button">⚔️ THÁCH ĐẤU LẠI</button>
+        <button class="secondary-btn hidden" id="endLeaveBtn" type="button" style="margin:0;border-color:rgba(248,113,113,0.5);color:#fca5a5;">🚪 RỜI PHÒNG</button>
+      </div>
     </div>
   </div>
 
@@ -4321,6 +4360,9 @@
         closeRulesBtn: document.getElementById('closeRulesBtn'),
         muteBtn: document.getElementById('muteBtn'),
         restartBtn: document.getElementById('restartBtn'),
+        endHeroIcon: document.getElementById('endHeroIcon'),
+        endRematchStatus: document.getElementById('endRematchStatus'),
+        endLeaveBtn: document.getElementById('endLeaveBtn'),
         activeCurseBtn: document.getElementById('activeCurseBtn'),
         activeCurseCount: document.getElementById('activeCurseCount'),
         activeCurseOverlay: document.getElementById('activeCurseOverlay'),
@@ -4612,6 +4654,8 @@
             pvp.hostWins = 0;
             pvp.guestWins = 0;
             pvp.pvpWinner = '';
+        pvp.myRematchReady = false;
+        pvp.oppRematchReady = false;
           }
         }
         state.round = 1;
@@ -5202,21 +5246,33 @@
         state.busy = true;
         renderUI();
 
+        el.endOverlay.classList.toggle('end-win', !!win);
+        el.endOverlay.classList.toggle('end-lose', !win);
+        if (el.endHeroIcon) el.endHeroIcon.textContent = win ? '🏆' : '💀';
+        if (el.endRematchStatus) { el.endRematchStatus.textContent = ''; el.endRematchStatus.classList.add('hidden'); }
         if (typeof pvp !== 'undefined' && pvp.active) {
+          pvp.myRematchReady = false;
+          pvp.oppRematchReady = false;
           const myN = pvp.myName || (pvp.role === 'host' ? 'Chủ phòng' : 'Khách');
           const oppN = pvp.oppName || (pvp.role === 'host' ? 'Khách' : 'Chủ phòng');
           const myW = pvp.role === 'host' ? (pvp.hostWins || 0) : (pvp.guestWins || 0);
           const oppW = pvp.role === 'host' ? (pvp.guestWins || 0) : (pvp.hostWins || 0);
-          el.endKicker.textContent = win ? 'CHIẾN THẮNG PVP' : 'THẤT BẠI PVP';
-          el.endTitle.textContent = win ? `${myN.toUpperCase()} THẮNG!` : `${oppN.toUpperCase()} THẮNG!`;
-          el.endDesc.textContent = `Tỉ số chung cuộc: ${myN} ${myW} - ${oppW} ${oppN} (chạm ${pvp.targetWins || 3} lần hạ gục).`;
+          el.endKicker.textContent = win ? '🏆 CHIẾN THẮNG PVP' : '💀 THẤT BẠI PVP';
+          el.endTitle.textContent = win ? 'CHIẾN THẮNG!' : 'THUA CUỘC!';
+          el.endDesc.textContent = win
+            ? `${myN} đã hạ gục ${oppN} với tỉ số ${myW} - ${oppW} (chạm ${pvp.targetWins || 3}).`
+            : `${oppN} đã vượt qua ${myN} với tỉ số ${oppW} - ${myW} (chạm ${pvp.targetWins || 3}).`;
+          if (el.restartBtn) { el.restartBtn.textContent = '⚔️ THÁCH ĐẤU LẠI'; el.restartBtn.disabled = false; }
+          if (el.endLeaveBtn) el.endLeaveBtn.classList.remove('hidden');
           if (pvp.role === 'host') pvpBroadcastSync(true);
         } else {
-          el.endKicker.textContent = win ? 'CHIẾN THẮNG' : 'BỊ HẠ GỤC';
+          el.endKicker.textContent = win ? '🏆 CHIẾN THẮNG' : '💀 BỊ HẠ GỤC';
           el.endTitle.textContent = win ? 'BẠN LÀ NGƯỜI SỐNG SÓT' : 'BẠN ĐÃ GỤC NGÃ';
           el.endDesc.textContent = win
             ? 'Ánh đèn tầng hầm vụt tắt. Toàn bộ số tiền trên bàn thuộc về bạn.'
             : `Bạn dừng chân ở Hiệp ${state.round}. Thử lại và tính toán kỹ hơn nhé.`;
+          if (el.restartBtn) { el.restartBtn.textContent = '⚔️ THÁCH ĐẤU LẠI'; el.restartBtn.disabled = false; }
+          if (el.endLeaveBtn) el.endLeaveBtn.classList.add('hidden');
         }
         el.statRounds.textContent = state.stats.roundsCleared;
         el.statDmg.textContent = state.stats.dmgDealt;
@@ -5637,7 +5693,6 @@
             state.dealerCuffed = true;
             state.dealerCuffReadyToBreak = false;
             state.dealerCuffTurns = (hasBuffFx('doubleCuffPct') && Math.random() < Math.min(0.85, sumBuffFx('doubleCuffPct'))) ? 2 : 1;
-            triggerCuffAnim('dealer', 'struggle');
             addFloatingText(state.dealerCuffTurns > 1 ? 'CÒNG ×2!' : 'ĐÃ CÒNG!', W * 0.5, H * 0.25, '#e69b1d');
             say((typeof pvp !== 'undefined' && pvp.active)
               ? `Đã còng tay ${getPvpOppLabel('đối thủ')} — sẽ mất lượt tiếp theo.`
@@ -5886,6 +5941,9 @@
             hitClose: null,
             hitTiles: []
           };
+          if (typeof pvp !== 'undefined' && pvp.active && pvp.role === 'host') {
+            pvpSend({ type: 'item_anim', itemType: 'smoke', actor: 'player', extra: { dur: 4.55 } });
+          }
           say('Mở máy I.D.M (Item disabling machine) — nhấn vào màn hình để bắt đầu quét.');
           renderUI();
         } else if (itemId === 'wrench') {
@@ -5918,12 +5976,6 @@
           renderUI();
           later(() => {
             try { if (typeof Sound.playDialClick === 'function') Sound.playDialClick(); } catch (_) {}
-            if (typeof pvp !== 'undefined' && pvp.active && pvp.role === 'host') {
-              const rNow = remainingCounts();
-              state.dealerRadarActive = true;
-              pvpSend({ type: 'guest_radar_toast', live: rNow.live, blank: rNow.blank });
-              pvpBroadcastSync(true);
-            }
           }, 3000);
           later(() => {
             if (globalBlocked) {
@@ -5960,6 +6012,21 @@
             setNarration('Adrenaline! Chọn 1 vật phẩm của đối thủ trên bàn trong 10 giây.');
             renderUI();
             startAdrenalineTimer();
+            return;
+          }
+          if (itemId === 'smoke') {
+            state.busy = true;
+            Sound.playItem('smoke');
+            fx.idmSeq = {
+              phase: 'ready', t: 0, slideIn: 0, tossP: 0,
+              maxSelect: 1, options: [], selected: [],
+              success: false, failReason: '', bannedNames: [],
+              hoveredBtn: '', hitStart: null, hitConfirm: null, hitClose: null, hitTiles: [],
+              isGuestOnline: true, slotIndex: idx, fromAdrenaline: false
+            };
+            pvpSend({ type: 'action', action: 'idm_open', slotIndex: idx });
+            setNarration('Mở máy I.D.M (Item disabling machine) — nhấn vào màn hình để bắt đầu quét.');
+            renderUI();
             return;
           }
           state.busy = true;
@@ -6131,7 +6198,6 @@
           } else {
             state.playerCuffed = true;
             state.playerCuffReadyToBreak = false;
-            triggerCuffAnim('player', 'struggle');
             addFloatingText('BẠN BỊ CÒNG', W * 0.5, H * 0.78, '#e69b1d');
             setNarration((typeof pvp !== 'undefined' && pvp.active)
               ? `${getPvpOppLabel('Đối thủ')} ném còng tay khóa chặt bạn — mất 1 lượt!`
@@ -6294,6 +6360,14 @@
           }, 3000);
           if (r.live === 0) state.dealerKnownNext = 'blank';
           else if (r.blank === 0) state.dealerKnownNext = 'live';
+          later(() => {
+            if (typeof pvp !== 'undefined' && pvp.active && pvp.role === 'host') {
+              const rNow = remainingCounts();
+              state.dealerRadarActive = true;
+              pvpSend({ type: 'guest_radar_toast', live: rNow.live, blank: rNow.blank });
+              pvpBroadcastSync(true);
+            }
+          }, 3000);
           setNarration('Dealer cầm máy R.B.C thao tác...');
           later(() => {
             setNarration('Dealer xem xong máy R.B.C rồi vứt sang bên phải.');
@@ -6301,21 +6375,40 @@
           }, 5650);
         } else if (itemId === 'meds') {
           const dMedsWin = Math.max(0.1, 0.5 - sumCurseFx('medsPenalty'));
-          if (Math.random() < dMedsWin && !state.dealerLocked) {
-            state.dealerHp = Math.min(state.dealerMaxHp, state.dealerHp + 2);
-            triggerItemAnim('meds', 'dealer', { good: true });
-            addFloatingText('+2 MẠNG', W * 0.16, H * 0.24, '#4ade80');
-            setNarration('Dealer liều uống Thuốc Cũ — hồi +2 mạng!');
-            if (!customLine) dealerSay('Thuốc vẫn ngon! Ta khỏe lại rồi.', 2.4);
-          } else {
-            state.dealerHp = Math.max(0, state.dealerHp - 1);
-            fx.dealerHit = 1;
-            later(() => { fx.dealerFall = 1.55; fx.screenShake = Math.max(fx.screenShake, 7); }, 1550);
-            triggerItemAnim('meds', 'dealer', { good: false });
-            addFloatingText('-1 MẠNG', W * 0.16, H * 0.24, '#ff5c4d');
-            setNarration('Dealer sốc Thuốc Cũ — mất 1 mạng!');
-            if (!customLine) dealerSay('Khụ... thuốc dỏm rồi!', 2.4);
-          }
+          const isGoodMeds = Math.random() < dMedsWin && !state.dealerLocked;
+          const isPvpMeds = (typeof pvp !== 'undefined' && pvp.active);
+          if (isPvpMeds) state.busy = true;
+          triggerItemAnim('meds', 'dealer', { good: isGoodMeds });
+          setNarration('Dealer đang mở lọ Thuốc Cũ và nuốt...');
+          later(() => {
+            if (isGoodMeds) {
+              state.dealerHp = Math.min(state.dealerMaxHp, state.dealerHp + 2);
+              addFloatingText('+2 MẠNG', W * 0.16, H * 0.24, '#4ade80');
+              setNarration('Dealer liều uống Thuốc Cũ — hồi +2 mạng!');
+              if (!customLine) dealerSay('Thuốc vẫn ngon! Ta khỏe lại rồi.', 2.4);
+            } else {
+              state.dealerHp = Math.max(0, state.dealerHp - 1);
+              fx.dealerHit = 1;
+              fx.dealerFall = 1.55;
+              fx.screenShake = Math.max(fx.screenShake, 7);
+              addFloatingText('-1 MẠNG', W * 0.16, H * 0.24, '#ff5c4d');
+              setNarration('Dealer sốc Thuốc Cũ — mất 1 mạng!');
+              if (!customLine) dealerSay('Khụ... thuốc dỏm rồi!', 2.4);
+            }
+            if (isPvpMeds) {
+              state.busy = false;
+              if (state.dealerHp <= 0) {
+                renderUI();
+                pvpBroadcastSync(true);
+                checkEndOrReload('player');
+                return;
+              }
+              renderUI();
+              pvpBroadcastSync(true);
+            } else {
+              renderUI();
+            }
+          }, 2200);
         }
         renderUI();
         return true;
@@ -8442,7 +8535,7 @@
           if (extra && typeof extra === 'object') {
             for (const k of Object.keys(extra)) {
               const v = extra[k];
-              if (k === 'next' || k === 'noisy' || (type === 'radar' && (k === 'live' || k === 'blank'))) continue; // never leak private glass/R.B.C results to opponent!
+              if (k === 'next' || k === 'noisy' || (type === 'radar' && actor === 'player' && (k === 'live' || k === 'blank'))) continue; // never leak Host's private glass/R.B.C results to Guest, while preserving Guest's own R.B.C counts!
               if (typeof v === 'number' || typeof v === 'boolean' || typeof v === 'string') safeExtra[k] = v;
             }
           }
@@ -11451,6 +11544,9 @@
           } else {
             s.success = true;
             s.bannedNames = [];
+            if (s.isGuestOnline && typeof pvp !== 'undefined' && pvp.active && pvp.role === 'guest') {
+              pvpSend({ type: 'action', action: 'idm_ban', slotIndex: s.slotIndex, fromAdrenaline: !!s.fromAdrenaline, targetIds: s.selected.slice() });
+            }
             for (const targetId of s.selected) {
               disableItemFor('dealer', targetId);
               if (targetId === 'glass') state.dealerKnownNext = null;
@@ -12963,7 +13059,44 @@
           }, 980);
         }, 280);
       });
-      el.restartBtn.addEventListener('click', startNewGame);
+      function triggerPvpRematchIfReady() {
+        if (typeof pvp === 'undefined' || !pvp.active) return;
+        if (pvp.myRematchReady && pvp.oppRematchReady) {
+          pvp.myRematchReady = false;
+          pvp.oppRematchReady = false;
+          if (el.endRematchStatus) el.endRematchStatus.classList.add('hidden');
+          if (pvp.role === 'host') {
+            pvp.hostWins = 0;
+            pvp.guestWins = 0;
+            pvp.pvpWinner = '';
+            updatePvpPill();
+            startNewGame();
+            pvpBroadcastSync(true);
+          }
+        }
+      }
+      el.restartBtn.addEventListener('click', () => {
+        if (typeof pvp !== 'undefined' && pvp.active) {
+          pvp.myRematchReady = true;
+          el.restartBtn.disabled = true;
+          el.restartBtn.textContent = '⏳ ĐANG CHỜ ĐỐI THỦ...';
+          if (el.endRematchStatus) {
+            el.endRematchStatus.textContent = `Đã gửi lời thách đấu lại tới ${pvp.oppName || 'đối thủ'}...`;
+            el.endRematchStatus.classList.remove('hidden');
+          }
+          pvpSend({ type: 'rematch_request' });
+          triggerPvpRematchIfReady();
+          return;
+        }
+        startNewGame();
+      });
+      if (el.endLeaveBtn) {
+        el.endLeaveBtn.addEventListener('click', () => {
+          if (typeof leavePvpRoomToMenu === 'function') {
+            leavePvpRoomToMenu('Đã rời phòng online.');
+          }
+        });
+      }
 
       el.shootDealerBtn.addEventListener('click', () => {
         if (state.phase === 'player' && !state.busy) {
@@ -13193,6 +13326,8 @@
         guestWins: 0,
         targetWins: 3,
         pvpWinner: '',
+        myRematchReady: false,
+        oppRematchReady: false,
         lastSig: '',
         rtdb: null,
         roomRef: null,
@@ -13334,8 +13469,8 @@
           playerMaxHp: state.playerMaxHp,
           dealerHp: state.dealerHp,
           dealerMaxHp: state.dealerMaxHp,
-          playerItems: state.playerItems.slice(),
-          dealerItems: state.dealerItems.slice(),
+          playerItems: state.playerItems.map(x => x || ''),
+          dealerItems: state.dealerItems.map(x => x || ''),
           playerVest: state.playerVest,
           dealerVest: state.dealerVest,
           playerCuffed: state.playerCuffed,
@@ -13346,7 +13481,17 @@
           liveLeft: rem.live,
           blankLeft: rem.blank,
           totalLeft: state.chamber.length,
-          narration: el.narration ? el.narration.textContent : '',
+          spentHistory: Array.isArray(state.spentHistory) ? state.spentHistory.slice() : [],
+          narration: (() => {
+            const raw = el.narration ? el.narration.textContent : '';
+            if (!raw) return '';
+            const isSecret = /ĐẠN THẬT|ĐẠN GIẢ|Đỏ \(Thật\)|Xanh \(Giả\)|R\.B\.C đã bật|Kính Lúp|Điện Thoại|viên đạn tiếp theo|Viên thứ \d+/i.test(raw);
+            if (!isSecret) return raw;
+            if (/R\.B\.C/i.test(raw)) return `${(pvp.myName || 'Đối thủ')} đã kích hoạt máy R.B.C.`;
+            if (/Kính Lúp/i.test(raw)) return `${(pvp.myName || 'Đối thủ')} đã dùng Kính Lúp soi nòng súng...`;
+            if (/Điện Thoại|lơ lửng/i.test(raw)) return `${(pvp.myName || 'Đối thủ')} đã dùng Điện Thoại nghe lén hộp đạn...`;
+            return `${(pvp.myName || 'Đối thủ')} đang thực hiện thao tác...`;
+          })(),
           playerDisabledItems: Array.isArray(state.playerDisabledItems) ? state.playerDisabledItems.slice() : [],
           dealerDisabledItems: Array.isArray(state.dealerDisabledItems) ? state.dealerDisabledItems.slice() : [],
           radarActive: !!state.radarActive,
@@ -13402,8 +13547,22 @@
         state.playerMaxHp = snap.dealerMaxHp;
         state.dealerHp = snap.playerHp;
         state.dealerMaxHp = snap.playerMaxHp;
-        state.playerItems = Array.isArray(snap.dealerItems) ? snap.dealerItems.slice() : [];
-        state.dealerItems = Array.isArray(snap.playerItems) ? snap.playerItems.slice() : [];
+        const _normBag = (val) => {
+          if (!val) return [];
+          if (Array.isArray(val)) return val.map(x => x || null);
+          if (typeof val === 'object') {
+            const out = [];
+            for (const k of Object.keys(val)) {
+              const idx = Number(k);
+              if (Number.isInteger(idx) && idx >= 0 && idx < 16) out[idx] = val[k] || null;
+            }
+            for (let i = 0; i < out.length; i++) if (out[i] === undefined) out[i] = null;
+            return out;
+          }
+          return [];
+        };
+        state.playerItems = _normBag(snap.dealerItems);
+        state.dealerItems = _normBag(snap.playerItems);
         state.playerVest = !!snap.dealerVest;
         state.dealerVest = !!snap.playerVest;
         state.playerCuffed = !!snap.dealerCuffed;
@@ -13422,6 +13581,7 @@
         if (typeof snap.pvpWinner === 'string') pvp.pvpWinner = snap.pvpWinner;
         updatePvpPill();
         // Placeholder chamber containing only counts (never reveals real order!)
+        state.spentHistory = Array.isArray(snap.spentHistory) ? snap.spentHistory.slice() : [];
         state.chamber = new Array(snap.liveLeft || 0).fill(true).concat(new Array(snap.blankLeft || 0).fill(false));
         if (el.startOverlay) el.startOverlay.classList.add('hidden');
         if (snap.phase === 'gameover') {
@@ -13430,13 +13590,28 @@
           const oppN = pvp.oppName || 'Chủ phòng';
           const myW = pvp.guestWins || 0;
           const oppW = pvp.hostWins || 0;
-          if (el.endKicker) el.endKicker.textContent = guestWon ? 'CHIẾN THẮNG PVP' : 'THẤT BẠI PVP';
-          if (el.endTitle) el.endTitle.textContent = guestWon ? `${myN.toUpperCase()} THẮNG!` : `${oppN.toUpperCase()} THẮNG!`;
-          if (el.endDesc) el.endDesc.textContent = `Tỉ số chung cuộc: ${myN} ${myW} - ${oppW} ${oppN} (chạm ${pvp.targetWins || 3} lần hạ gục).`;
+          if (el.endOverlay) {
+            el.endOverlay.classList.toggle('end-win', guestWon);
+            el.endOverlay.classList.toggle('end-lose', !guestWon);
+            el.endOverlay.classList.remove('hidden');
+          }
+          if (el.endHeroIcon) el.endHeroIcon.textContent = guestWon ? '🏆' : '💀';
+          if (el.endKicker) el.endKicker.textContent = guestWon ? '🏆 CHIẾN THẮNG PVP' : '💀 THẤT BẠI PVP';
+          if (el.endTitle) el.endTitle.textContent = guestWon ? 'CHIẾN THẮNG!' : 'THUA CUỘC!';
+          if (el.endDesc) el.endDesc.textContent = guestWon
+            ? `${myN} đã hạ gục ${oppN} với tỉ số ${myW} - ${oppW} (chạm ${pvp.targetWins || 3}).`
+            : `${oppN} đã vượt qua ${myN} với tỉ số ${oppW} - ${myW} (chạm ${pvp.targetWins || 3}).`;
+          if (el.restartBtn && !pvp.myRematchReady) {
+            el.restartBtn.textContent = pvp.oppRematchReady ? '⚔️ CHẤP NHẬN THÁCH ĐẤU LẠI' : '⚔️ THÁCH ĐẤU LẠI';
+            el.restartBtn.disabled = false;
+          }
+          if (el.endLeaveBtn) el.endLeaveBtn.classList.remove('hidden');
           if (el.statRounds) el.statRounds.textContent = snap.round || state.round;
-          if (el.endOverlay) el.endOverlay.classList.remove('hidden');
         } else if (el.endOverlay) {
+          pvp.myRematchReady = false;
+          pvp.oppRematchReady = false;
           el.endOverlay.classList.add('hidden');
+          if (el.endRematchStatus) el.endRematchStatus.classList.add('hidden');
         }
         if (snap.narration) setNarration(snap.narration);
         renderUI();
@@ -13450,6 +13625,35 @@
             fireShot('dealer', 'player');
           } else if (msg.action === 'shoot_self') {
             fireShot('dealer', 'dealer');
+          } else if (msg.action === 'idm_open') {
+            triggerItemAnim('smoke', 'dealer', { success: true, dur: 4.55, _skipNet: true });
+            setNarration(`${getPvpOppLabel('Đối thủ')} đang cầm máy I.D.M quét vật phẩm của bạn...`);
+            renderUI();
+            pvpBroadcastSync(true);
+          } else if (msg.action === 'idm_ban') {
+            if (!msg.fromAdrenaline) {
+              const sIdx = Number(msg.slotIndex);
+              if (state.dealerItems[sIdx] === 'smoke') removeItemAtSlot(state.dealerItems, sIdx);
+              else {
+                const fIdx = state.dealerItems.indexOf('smoke');
+                if (fIdx !== -1) removeItemAtSlot(state.dealerItems, fIdx);
+              }
+            }
+            const tIds = Array.isArray(msg.targetIds) ? msg.targetIds.slice(0, 1) : [];
+            const names = [];
+            for (const tid of tIds) {
+              if (!tid || isItemDisabledFor('player', tid)) continue;
+              disableItemFor('player', tid);
+              if (tid === 'glass') state.playerPeeked = null;
+              names.push(ITEM_DEFS[tid] ? ITEM_DEFS[tid].name : tid);
+            }
+            if (names.length > 0) {
+              state.smokeJammed = true;
+              addFloatingText(`${names.join(', ').toUpperCase()} BỊ CẤM!`, W * 0.5, H * 0.45, '#ff8577');
+              setNarration(`I.D.M của ${getPvpOppLabel('đối thủ')} hack thành công! ${names.join(', ')} của bạn bị vô hiệu hóa đến lần nạp đạn tiếp theo.`);
+            }
+            renderUI();
+            pvpBroadcastSync(true);
           } else if (msg.action === 'adrenaline_steal') {
             const adrIdx = state.dealerItems.indexOf('adrenaline');
             const targetIdx = Number(msg.targetSlot);
@@ -13461,7 +13665,7 @@
             removeItemAtSlot(state.dealerItems, adrIdx);
             removeItemAtSlot(state.playerItems, targetIdx);
             Sound.playItem('adrenaline');
-            triggerItemAnim('adrenaline', 'dealer', { dur: 0.90 });
+            triggerItemAnim('adrenaline', 'dealer', { dur: 0.90, _skipNet: true });
             const stolenName = ITEM_DEFS[stolen] ? ITEM_DEFS[stolen].name : stolen;
             setNarration(`${getPvpOppLabel('Đối thủ')} dùng Adrenaline trộm & kích hoạt ${stolenName}!`);
             renderUI();
@@ -13478,6 +13682,9 @@
                 const shellTxt = rawShell === 'live' ? 'ĐẠN THẬT (ĐỎ)' : 'ĐẠN GIẢ (XANH)';
                 triggerItemAnim('burner', 'dealer', { dur: 1.6, _skipNet: true });
                 pvpSend({ type: 'guest_burner_anim', shellType: rawShell, posLbl: state.chamber.length <= 1 ? 'VIÊN HIỆN TẠI' : `VIÊN THỨ ${idxBack + 1}`, lbl: rawShell === 'live' ? 'ĐẠN THẬT' : 'ĐẠN GIẢ', text: `📱 Điện Thoại (trộm): Viên thứ ${idxBack + 1} là ${shellTxt}` });
+              } else if (stolen === 'smoke') {
+                triggerItemAnim('smoke', 'dealer', { success: true, dur: 4.55, _skipNet: true });
+                pvpSend({ type: 'guest_idm_anim', fromAdrenaline: true });
               } else {
                 const tmpIdx = addItemToSlot(state.dealerItems, stolen, maxDealerBag() + 1);
                 const ok = useDealerItem(stolen);
@@ -13573,6 +13780,17 @@
               renderUI();
               if (pvp.role === 'host') pvpBroadcastSync(true);
             }
+          } else if (msg.type === 'rematch_request') {
+            pvp.oppRematchReady = true;
+            if (el.endRematchStatus) {
+              el.endRematchStatus.textContent = `⚔️ ${pvp.oppName || 'Đối thủ'} muốn thách đấu lại!`;
+              el.endRematchStatus.classList.remove('hidden');
+            }
+            if (el.restartBtn && !pvp.myRematchReady) {
+              el.restartBtn.textContent = '⚔️ CHẤP NHẬN THÁCH ĐẤU LẠI';
+              el.restartBtn.disabled = false;
+            }
+            triggerPvpRematchIfReady();
           } else if (msg.type === 'action' && pvp.role === 'host') {
             handleHostIncomingAction(msg);
           } else if (msg.type === 'sync' && pvp.role === 'guest') {
@@ -13594,6 +13812,18 @@
               showPeekToast(msg.next === 'live' ? 'VIÊN HIỆN TẠI: ĐẠN THẬT 🔴' : 'VIÊN HIỆN TẠI: ĐẠN GIẢ 🔵', msg.next, 1750);
               if (msg.text) setNarration(msg.text);
             }, 1450);
+          } else if (msg.type === 'guest_idm_anim' && pvp.role === 'guest') {
+            state.busy = true;
+            Sound.playItem('smoke');
+            fx.idmSeq = {
+              phase: 'ready', t: 0, slideIn: 0, tossP: 0,
+              maxSelect: 1, options: [], selected: [],
+              success: false, failReason: '', bannedNames: [],
+              hoveredBtn: '', hitStart: null, hitConfirm: null, hitClose: null, hitTiles: [],
+              isGuestOnline: true, slotIndex: -1, fromAdrenaline: !!msg.fromAdrenaline
+            };
+            setNarration('Mở máy I.D.M (trộm) — nhấn vào màn hình để chọn vật phẩm cấm!');
+            renderUI();
           } else if (msg.type === 'guest_radar_toast' && pvp.role === 'guest') {
             state.radarActive = true;
             showPeekToast(`R.B.C BẬT: ${msg.live} ĐỎ · ${msg.blank} XANH`, msg.live >= msg.blank ? 'live' : 'blank', 2000);
