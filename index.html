@@ -2319,7 +2319,16 @@
       max-width: 240px;
       pointer-events: auto;
     }
-    .pvp-hud-pill.hidden, .turn-chip.hidden, #bigLivesBadge.hidden { display: none !important; }
+    .pvp-hud-pill.hidden, .turn-chip.hidden, #bigLivesBadge.hidden, #pvpTopLeaveBtn.hidden { display: none !important; }
+    .pvp-top-leave-btn {
+      border-color: rgba(248, 113, 113, 0.55) !important;
+      color: #fca5a5 !important;
+      background: rgba(127, 29, 29, 0.35) !important;
+    }
+    .pvp-top-leave-btn:hover {
+      background: rgba(185, 28, 28, 0.55) !important;
+      border-color: rgba(252, 165, 165, 0.85) !important;
+    }
     .mag-hud, .narration {
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
@@ -2414,6 +2423,7 @@
         <button class="great-active-btn hidden" id="activeGreatBtn" type="button" title="Greatest Curse đang gánh">💀 <span id="activeGreatCount">0</span></button>
         <button class="buff-active-btn hidden" id="activeBuffBtn" type="button" title="Buff đang có">✨ <span id="activeBuffCount">0</span></button>
         <button class="curse-active-btn hidden" id="activeCurseBtn" type="button" title="Curse đang chịu">☠️ <span id="activeCurseCount">0</span></button>
+        <button class="icon-btn pvp-top-leave-btn hidden" id="pvpTopLeaveBtn" type="button" title="Rời phòng online">🚪 Rời</button>
         <button class="icon-btn" id="rulesBtn" type="button" title="Luật chơi">❓ Luật</button>
         <button class="icon-btn" id="muteBtn" type="button" title="Bật/Tắt âm thanh">🔊 Âm</button>
       </div>
@@ -3363,6 +3373,7 @@
         playerPeeked: null, // 'live' | 'blank' | null
         dealerKnownNext: null, // AI knowledge of chamber[0]
         radarActive: false, // HUD shows live/blank remaining counts for current magazine
+        dealerRadarActive: false, // Guest's independent R.B.C HUD state in PvP
         playerDisabledItems: [],
         dealerDisabledItems: [],
         playerItems: [],
@@ -4350,9 +4361,18 @@
       };
 
       // --- UI Rendering ---
+      function formatPvpNarration(text) {
+        if (typeof text !== 'string' || !text) return text;
+        if (typeof pvp === 'undefined' || !pvp.active) return text;
+        const guestName = (pvp.role === 'host' ? (pvp.oppName || 'Đối thủ') : (pvp.myName || 'Khách')).trim();
+        return text
+          .replace(/\bDEALER\b/g, guestName.toUpperCase())
+          .replace(/\bDealer\b/g, guestName);
+      }
       function setNarration(text) {
-        state.narration = text;
-        el.narration.textContent = text;
+        const finalTxt = formatPvpNarration(text);
+        state.narration = finalTxt;
+        el.narration.textContent = finalTxt;
       }
 
       let peekToastTimer = null;
@@ -4559,11 +4579,12 @@
       }
 
       function addFloatingText(text, x, y, color, _fromNet = false) {
+        const finalTxt = formatPvpNarration(text);
         if (!_fromNet && typeof pvp !== 'undefined' && pvp.active && pvp.role === 'host' && W > 0 && H > 0) {
-          pvpSend({ type: 'fx_float', text, nx: x / W, ny: y / H, color });
+          pvpSend({ type: 'fx_float', text: finalTxt, nx: x / W, ny: y / H, color });
         }
         fx.floatingTexts.push({
-          text, x, y,
+          text: finalTxt, x, y,
           vy: -42,
           color,
           life: 1.35,
@@ -4653,6 +4674,7 @@
         state.dealerDisabledItems = [];
         state.smokeJammed = false;
         state.radarActive = false;
+        state.dealerRadarActive = false;
         fx.burnerSeq = null;
         fx.idmSeq = null;
         fx.choiceSeq = null;
@@ -4745,6 +4767,7 @@
         state.playerPeeked = null;
         state.dealerKnownNext = null;
         state.radarActive = false;
+        state.dealerRadarActive = false;
         state.playerDisabledItems = [];
         state.dealerDisabledItems = [];
         state.smokeJammed = false;
@@ -4892,6 +4915,7 @@
           state.playerPeeked = null;
           state.sawed = false;
           state.radarActive = false;
+        state.dealerRadarActive = false;
           state.smokeJammed = false;
           state.adrenalinePicking = false;
           state.playerLocked = false;
@@ -5059,7 +5083,7 @@
               state.dealerCuffed = false;
               state.dealerCuffTurns = 0;
               state.dealerCuffReadyToBreak = false;
-              addFloatingText('DEALER ĐỨT CÒNG!', W * 0.5, H * 0.30, '#ffbe3d');
+              addFloatingText((typeof pvp !== 'undefined' && pvp.active) ? `${getPvpOppLabel('ĐỐI THỦ').toUpperCase()} ĐỨT CÒNG!` : 'DEALER ĐỨT CÒNG!', W * 0.5, H * 0.30, '#ffbe3d');
               renderUI();
             }, 520);
             later(() => {
@@ -5085,7 +5109,7 @@
             state.phase = 'player';
             state.busy = false;
             fx.gunTargetAngle = -Math.PI / 2;
-            addFloatingText('DEALER MẤT LƯỢT!', W * 0.5, H * 0.30, '#e69b1d');
+            addFloatingText((typeof pvp !== 'undefined' && pvp.active) ? `${getPvpOppLabel('ĐỐI THỦ').toUpperCase()} MẤT LƯỢT!` : 'DEALER MẤT LƯỢT!', W * 0.5, H * 0.30, '#e69b1d');
             setNarration('Dealer bị còng tay — mất lượt! Lượt sau còng sẽ đứt.');
             renderUI();
             startTurnTimerIfNeeded();
@@ -5155,7 +5179,7 @@
           if (typeof pvp !== 'undefined' && pvp.active && pvp.role === 'host') {
             state.busy = false;
             state.phase = 'dealer';
-            setNarration('Đang chờ lượt của bạn bè...');
+            setNarration(`Đang chờ lượt của ${getPvpOppLabel('đối thủ')}...`);
             renderUI();
             pvpBroadcastSync(true);
             return false;
@@ -5683,6 +5707,9 @@
             snapTriggered: false,
             hovered: false
           };
+          if (typeof pvp !== 'undefined' && pvp.active && pvp.role === 'host') {
+            pvpSend({ type: 'item_anim', itemType: 'burner', actor: 'player', extra: { dur: 2.8 } });
+          }
           say('📱 Điện thoại lơ lửng giữa màn hình — đang tự kết nối tin mật...');
           renderUI();
         } else if (itemId === 'adrenaline') {
@@ -5891,14 +5918,22 @@
           renderUI();
           later(() => {
             try { if (typeof Sound.playDialClick === 'function') Sound.playDialClick(); } catch (_) {}
+            if (typeof pvp !== 'undefined' && pvp.active && pvp.role === 'host') {
+              const rNow = remainingCounts();
+              state.dealerRadarActive = true;
+              pvpSend({ type: 'guest_radar_toast', live: rNow.live, blank: rNow.blank });
+              pvpBroadcastSync(true);
+            }
           }, 3000);
           later(() => {
             if (globalBlocked) {
               state.radarActive = false;
+        state.dealerRadarActive = false;
               showPeekToast('R.B.C BỊ CHẶN!', 'live', 1650);
               say('Đại Lời Nguyền che mờ hộp đạn — R.B.C bị nhiễu hoàn toàn!');
             } else if (noiseJammed) {
               state.radarActive = false;
+        state.dealerRadarActive = false;
               showPeekToast('R.B.C NHIỄU TỪ!', 'blank', 1650);
               say('Từ trường làm nhiễu R.B.C — HUD vẫn chưa đọc được số đạn!');
             } else {
@@ -5927,6 +5962,8 @@
             startAdrenalineTimer();
             return;
           }
+          state.busy = true;
+          renderUI();
           pvpSend({ type: 'action', action: 'use_item', slotIndex: idx, itemId });
           return;
         }
@@ -8405,7 +8442,7 @@
           if (extra && typeof extra === 'object') {
             for (const k of Object.keys(extra)) {
               const v = extra[k];
-              if (k === 'next' || k === 'noisy') continue; // never leak private glass peek result to opponent!
+              if (k === 'next' || k === 'noisy' || (type === 'radar' && (k === 'live' || k === 'blank'))) continue; // never leak private glass/R.B.C results to opponent!
               if (typeof v === 'number' || typeof v === 'boolean' || typeof v === 'string') safeExtra[k] = v;
             }
           }
@@ -13195,7 +13232,8 @@
         status: document.getElementById('pvpStatus'),
         leaveBtn: document.getElementById('pvpLeaveBtn'),
         closeBtn: document.getElementById('closePvpBtn'),
-        pill: document.getElementById('pvpHudPill')
+        pill: document.getElementById('pvpHudPill'),
+        topLeaveBtn: document.getElementById('pvpTopLeaveBtn')
       };
 
       function genPvpCode() {
@@ -13210,6 +13248,9 @@
       }
 
       function updatePvpPill() {
+        if (pvpEls.topLeaveBtn) {
+          pvpEls.topLeaveBtn.classList.toggle('hidden', !pvp.active);
+        }
         if (!pvpEls.pill) return;
         if (!pvp.active) {
           pvpEls.pill.classList.add('hidden');
@@ -13256,13 +13297,22 @@
         if (!msg || typeof msg !== 'object') return;
         if (pvp.roomRef && pvp.active) {
           try {
+            const now = Date.now();
             if (msg.type === 'sync' && pvp.role === 'host') {
-              pvp.roomRef.child('sync').set({ snap: msg.snap, ts: Date.now() });
+              pvp.roomRef.child('sync').set({ snap: msg.snap, ts: now });
             } else {
+              // Throttle noisy particle bursts to avoid choking RTDB during item animations
+              if (msg.type === 'fx_particles') {
+                if (now - (pvp._lastFxParticleAt || 0) < 140) return;
+                pvp._lastFxParticleAt = now;
+              }
               const targetNode = pvp.role === 'host' ? 'toGuest' : 'toHost';
-              const payload = Object.assign({}, msg, { ts: Date.now() });
+              const payload = Object.assign({}, msg, { ts: now });
               const ref = pvp.roomRef.child(targetNode).push();
-              ref.set(payload);
+              ref.set(payload).then(() => {
+                // Auto-prune delivered ephemeral event nodes so RTDB stays fast in long matches
+                setTimeout(() => { try { ref.remove(); } catch (_) {} }, 2500);
+              }).catch(() => {});
             }
           } catch (_) {}
           return;
@@ -13300,6 +13350,7 @@
           playerDisabledItems: Array.isArray(state.playerDisabledItems) ? state.playerDisabledItems.slice() : [],
           dealerDisabledItems: Array.isArray(state.dealerDisabledItems) ? state.dealerDisabledItems.slice() : [],
           radarActive: !!state.radarActive,
+          dealerRadarActive: !!state.dealerRadarActive,
           hostName: pvp.myName || getLocalPvpNickname(),
           guestName: pvp.oppName || 'Khách',
           hostWins: pvp.hostWins || 0,
@@ -13311,11 +13362,24 @@
 
       function pvpBroadcastSync(force = false) {
         if (!pvp.active || pvp.role !== 'host' || (!pvp.roomRef && (!pvp.conn || !pvp.conn.open))) return;
-        const snap = buildPvpSnapshot();
-        const sig = JSON.stringify(snap);
-        if (!force && sig === pvp.lastSig) return;
-        pvp.lastSig = sig;
-        pvpSend({ type: 'sync', snap });
+        if (pvp._syncTimer) {
+          clearTimeout(pvp._syncTimer);
+          pvp._syncTimer = null;
+        }
+        const flush = () => {
+          pvp._syncTimer = null;
+          if (!pvp.active || pvp.role !== 'host' || (!pvp.roomRef && (!pvp.conn || !pvp.conn.open))) return;
+          const snap = buildPvpSnapshot();
+          const sig = JSON.stringify(snap);
+          if (!force && sig === pvp.lastSig) return;
+          pvp.lastSig = sig;
+          pvpSend({ type: 'sync', snap });
+        };
+        if (force) {
+          flush();
+        } else {
+          pvp._syncTimer = setTimeout(flush, 60);
+        }
       }
 
       function applyGuestSnapshot(snap) {
@@ -13349,7 +13413,7 @@
         state.sawed = !!snap.sawed;
         state.playerDisabledItems = Array.isArray(snap.dealerDisabledItems) ? snap.dealerDisabledItems.slice() : [];
         state.dealerDisabledItems = Array.isArray(snap.playerDisabledItems) ? snap.playerDisabledItems.slice() : [];
-        state.radarActive = !!snap.radarActive;
+        state.radarActive = !!snap.dealerRadarActive;
         if (snap.hostName && typeof snap.hostName === 'string') pvp.oppName = snap.hostName.trim().slice(0, 24);
         if (snap.guestName && typeof snap.guestName === 'string' && !pvp.myName) pvp.myName = snap.guestName.trim().slice(0, 24);
         if (typeof snap.hostWins === 'number') pvp.hostWins = snap.hostWins;
@@ -13453,10 +13517,11 @@
             }
             if (itemId === 'cuffs' && state.playerCuffed) {
               pvpSend({ type: 'secret', text: 'Đối thủ đang bị còng sẵn rồi!' });
+              pvpBroadcastSync(true);
               return;
             }
             const usedOk = useDealerItem(itemId);
-            if (!usedOk) return;
+            if (!usedOk) { pvpBroadcastSync(true); return; }
             renderUI();
             pvpBroadcastSync(true);
           }
@@ -13477,9 +13542,17 @@
           for (const fn of pvp.unsubs) { try { fn(); } catch (_) {} }
         }
         pvp.unsubs = [];
+        if (pvp._syncTimer) {
+          clearTimeout(pvp._syncTimer);
+          pvp._syncTimer = null;
+        }
         if (pvp.roomRef) {
           try {
-            if (pvp.role === 'host') pvp.roomRef.child('meta/status').set('closed');
+            if (pvp.role === 'host') {
+              pvp.roomRef.child('meta/status').set('closed');
+            } else if (pvp.role === 'guest') {
+              pvp.roomRef.child('meta/status').set('guest_left');
+            }
           } catch (_) {}
           pvp.roomRef = null;
         }
@@ -13521,6 +13594,10 @@
               showPeekToast(msg.next === 'live' ? 'VIÊN HIỆN TẠI: ĐẠN THẬT 🔴' : 'VIÊN HIỆN TẠI: ĐẠN GIẢ 🔵', msg.next, 1750);
               if (msg.text) setNarration(msg.text);
             }, 1450);
+          } else if (msg.type === 'guest_radar_toast' && pvp.role === 'guest') {
+            state.radarActive = true;
+            showPeekToast(`R.B.C BẬT: ${msg.live} ĐỎ · ${msg.blank} XANH`, msg.live >= msg.blank ? 'live' : 'blank', 2000);
+            renderUI();
           } else if (msg.type === 'guest_burner_anim' && pvp.role === 'guest') {
             Sound.playItem('burner');
             fx.burnerSeq = {
@@ -13595,8 +13672,7 @@
         });
         conn.on('data', handlePvpMessage);
         conn.on('close', () => {
-          setNarration('Kết nối PvP đã ngắt.');
-          pvpCleanup();
+          leavePvpRoomToMenu('Kết nối PvP đã ngắt.');
         });
       }
 
@@ -13606,10 +13682,30 @@
       if (pvpEls.closeBtn) {
         pvpEls.closeBtn.addEventListener('click', () => pvpEls.overlay.classList.add('hidden'));
       }
+      function leavePvpRoomToMenu(reasonText) {
+        try { stopTurnTimer(); } catch (_) {}
+        try { clearTimers(); } catch (_) {}
+        pvpCleanup();
+        state.phase = 'menu';
+        state.busy = false;
+        state.adrenalinePicking = false;
+        if (el.endOverlay) el.endOverlay.classList.add('hidden');
+        if (pvpEls.overlay) pvpEls.overlay.classList.add('hidden');
+        if (el.startOverlay) el.startOverlay.classList.remove('hidden');
+        setNarration(reasonText || 'Đã rời phòng online.');
+        setPvpStatus(reasonText || 'Đã rời phòng.');
+        renderUI();
+      }
       if (pvpEls.leaveBtn) {
         pvpEls.leaveBtn.addEventListener('click', () => {
-          pvpCleanup();
-          setPvpStatus('Đã rời phòng.');
+          if (pvp.active && !confirm('Rời phòng online và quay về màn hình chính?')) return;
+          leavePvpRoomToMenu('Đã rời phòng online.');
+        });
+      }
+      if (pvpEls.topLeaveBtn) {
+        pvpEls.topLeaveBtn.addEventListener('click', () => {
+          if (!confirm('Rời phòng online và quay về màn hình chính?')) return;
+          leavePvpRoomToMenu('Đã rời phòng online.');
         });
       }
       if (pvpEls.copyBtn) {
@@ -13661,6 +13757,9 @@
                   state.mode = 'classic';
                   startNewGame();
                   pvpBroadcastSync(true);
+                } else if ((m.status === 'guest_left' || m.status === 'closed') && pvp.active) {
+                  const leftName = pvp.oppName || 'Đối thủ';
+                  leavePvpRoomToMenu(`${leftName} đã rời phòng.`);
                 }
               };
               metaRef.on('value', onMeta);
@@ -13760,8 +13859,7 @@
               const statusRef = rRef.child('meta/status');
               const onStatus = (s) => {
                 if (s.val() === 'closed' && pvp.active) {
-                  setNarration('Chủ phòng đã thoát.');
-                  pvpCleanup();
+                  leavePvpRoomToMenu('Chủ phòng đã thoát.');
                 }
               };
               statusRef.on('value', onStatus);
