@@ -5152,7 +5152,7 @@
         fx.flashAlpha = alpha;
       }
 
-      function startNewGame() {
+      function startNewGame(opts = {}) {
         clearTimers();
         stopAdrenalineTimer();
         stopTurnTimer();
@@ -5187,10 +5187,10 @@
         state.adrenalinePicking = false;
         fx.gunTargetVisibility = 1;
         fx.gunVisibility = 1;
-        startRound(1);
+        startRound(1, opts);
       }
 
-      function startRound(roundNum) {
+      function startRound(roundNum, opts = {}) {
         clearTimers();
         state.round = roundNum;
         state.sawed = false;
@@ -5291,6 +5291,17 @@
         }
 
 
+        if (opts && opts.deferReload) {
+          state.phase = 'loading';
+          state.busy = true;
+          state.chamber = [];
+          state.spentHistory = [];
+          state.initialLive = 0;
+          state.initialBlank = 0;
+          setNarration('Oẳn tù tì chọn người bắn trước...');
+          renderUI();
+          return;
+        }
         setNarration(`Bắt đầu Hiệp ${roundNum}. Chuẩn bị nạp đạn...`);
         loadMagazine(true);
       }
@@ -5424,7 +5435,7 @@
             later(dealerThink, 1000);
             return;
           }
-          if (!isNewRound && preferredTurn === 'dealer') {
+          if (preferredTurn === 'dealer') {
             if (state.dealerCuffed && !state.dealerCuffReadyToBreak) {
               state.dealerCuffReadyToBreak = true;
               state.busy = false;
@@ -13874,8 +13885,9 @@
             pvp.guestWins = 0;
             pvp.pvpWinner = '';
             updatePvpPill();
-            startNewGame();
+            startNewGame({ deferReload: true });
             pvpBroadcastSync(true);
+            setTimeout(() => startPvpRpsMatch(), 120);
           }
         }
       }
@@ -14423,6 +14435,7 @@
           hostName: pvp.myName || getLocalPvpNickname(),
           guestName: pvp.oppName || 'Khách',
           hostWins: pvp.hostWins || 0,
+          rpsOpen: !!pvp._rpsActive,
           hostPingMs: (typeof pvp.myPingMs === 'number' && pvp.myPingMs > 0) ? Math.round(pvp.myPingMs) : 0,
           guestWins: pvp.guestWins || 0,
           targetWins: pvp.targetWins || 3,
@@ -14436,7 +14449,6 @@
           clearTimeout(pvp._syncTimer);
           pvp._syncTimer = null;
         }
-        if (typeof stopPvpPingMonitor === 'function') stopPvpPingMonitor();
         const flush = () => {
           pvp._syncTimer = null;
           if (!pvp.active || pvp.role !== 'host' || (!pvp.roomRef && (!pvp.conn || !pvp.conn.open))) return;
@@ -14503,6 +14515,9 @@
         if (snap.hostName && typeof snap.hostName === 'string') pvp.oppName = snap.hostName.trim().slice(0, 24);
         if (snap.guestName && typeof snap.guestName === 'string' && !pvp.myName) pvp.myName = snap.guestName.trim().slice(0, 24);
         if (typeof snap.hostWins === 'number') pvp.hostWins = snap.hostWins;
+        if (snap.rpsOpen && !pvp._rpsActive && typeof openPvpRpsUI === 'function') {
+          openPvpRpsUI();
+        }
         if (typeof snap.hostPingMs === 'number' && snap.hostPingMs > 0) {
           pvp.oppPingMs = Math.round(snap.hostPingMs);
           renderPvpPingPill();
@@ -15097,6 +15112,7 @@
         pvp._rpsOppChoice = null;
         pvp._rpsActive = true;
         pvpRpsEls.overlay.classList.remove('hidden');
+        pvpRpsEls.overlay.style.display = 'flex';
         if (pvpRpsEls.board) pvpRpsEls.board.classList.add('hidden');
         if (pvpRpsEls.cards) {
           pvpRpsEls.cards.classList.remove('hidden');
@@ -15114,6 +15130,7 @@
         state.busy = true;
         openPvpRpsUI();
         pvpSend({ type: 'rps_open' });
+        pvpBroadcastSync(true);
       }
       function rpsWinner(h, g) {
         if (h === g) return 'tie';
@@ -15164,16 +15181,10 @@
         } else {
           later(() => {
             pvp._rpsActive = false;
-            if (pvpRpsEls.overlay) pvpRpsEls.overlay.classList.add('hidden');
+            if (pvpRpsEls.overlay) { pvpRpsEls.overlay.classList.add('hidden'); pvpRpsEls.overlay.style.display = 'none'; }
             if (pvp.role === 'host') {
               const hostStarts = (msg.winner === 'host');
-              state.phase = hostStarts ? 'player' : 'dealer';
-              state.busy = !hostStarts;
-              fx.gunTargetAngle = hostStarts ? -Math.PI / 2 : Math.PI / 2;
-              setNarration(hostStarts
-                ? 'Oẳn tù tì: Bạn thắng — lượt của bạn!'
-                : `Oẳn tù tì: ${getPvpOppLabel('Đối thủ')} thắng — chờ họ bắn trước!`);
-              renderUI();
+              loadMagazine(true, hostStarts ? 'player' : 'dealer');
               pvpBroadcastSync(true);
             }
           }, 2500);
@@ -15494,9 +15505,9 @@
                   if (pvpEls.overlay) pvpEls.overlay.classList.add('hidden');
                   setPvpStatus('Đã kết nối! Đang bắt đầu ván đấu...');
                   state.mode = 'classic';
-                  startNewGame();
+                  startNewGame({ deferReload: true });
                   pvpBroadcastSync(true);
-                  later(() => startPvpRpsMatch(), 300);
+                  setTimeout(() => startPvpRpsMatch(), 120);
                 } else if ((m.status === 'guest_left' || m.status === 'closed') && pvp.active) {
                   const leftName = pvp.oppName || 'Đối thủ';
                   leavePvpRoomToMenu(`⚠️ Đối thủ đã bỏ cuộc (${leftName})`, true);
