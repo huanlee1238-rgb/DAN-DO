@@ -2367,6 +2367,20 @@
     .end-actions-row {
       display: flex; flex-direction: column; gap: 8px; width: 100%;
     }
+    .pvp-forfeit-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin: 0 0 12px; padding: 10px 14px; border-radius: 11px;
+      background: rgba(127, 29, 29, 0.55);
+      border: 1.5px solid rgba(248, 113, 113, 0.72);
+      color: #fee2e2; font-size: 13px; font-weight: 700;
+      box-shadow: 0 6px 20px rgba(220, 38, 38, 0.25);
+      animation: inviteSlideIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .pvp-forfeit-banner.hidden { display: none !important; }
+    .pvp-forfeit-close {
+      background: transparent; border: none; color: #fecaca;
+      font-size: 18px; line-height: 1; cursor: pointer; padding: 0 2px;
+    }
     .pvp-chat-btn {
       position: relative;
       border-color: rgba(56, 189, 248, 0.55) !important;
@@ -2386,19 +2400,23 @@
       box-shadow: 0 0 8px rgba(239, 68, 68, 0.75);
     }
     .pvp-chat-badge.hidden { display: none !important; }
+    @keyframes chatSlideInUp {
+      0% { transform: translateY(18px) scale(0.97); opacity: 0; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
     .pvp-chat-panel {
-      position: fixed; left: 14px; bottom: 14px; z-index: 65;
-      width: min(310px, calc(100vw - 28px));
-      max-height: min(360px, 55vh);
+      position: fixed; left: 14px; bottom: 86px; z-index: 65;
+      width: min(300px, calc(100vw - 28px));
+      max-height: min(340px, 50vh);
       display: flex; flex-direction: column;
       border-radius: 14px;
-      background: rgba(10, 14, 24, 0.94);
+      background: rgba(10, 14, 24, 0.93);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      border: 1.5px solid rgba(56, 189, 248, 0.5);
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72), 0 0 24px rgba(56, 189, 248, 0.16);
+      border: 1.5px solid rgba(56, 189, 248, 0.48);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72), 0 0 22px rgba(56, 189, 248, 0.14);
       overflow: hidden;
-      animation: inviteSlideIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: chatSlideInUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
     .pvp-chat-panel.hidden { display: none !important; }
     .pvp-chat-head {
@@ -2415,7 +2433,21 @@
     .pvp-chat-close:hover { color: #f8fafc; }
     .pvp-chat-list {
       flex: 1; overflow-y: auto; padding: 10px; display: flex;
-      flex-direction: column; gap: 6px; min-height: 120px; max-height: 210px;
+      flex-direction: column; gap: 6px; min-height: 110px; max-height: 195px;
+      scrollbar-width: thin; scrollbar-color: rgba(56,189,248,0.35) transparent;
+    }
+    .pvp-chat-list::-webkit-scrollbar { width: 5px; }
+    .pvp-chat-list::-webkit-scrollbar-thumb { background: rgba(56,189,248,0.35); border-radius: 99px; }
+    @media (max-width: 680px) {
+      .topbar .top-actions { gap: 5px; }
+      .topbar .top-actions .icon-btn { padding: 6px 8px; font-size: 13px; min-width: 34px; }
+      .topbar .top-actions .icon-btn .btn-txt { display: none; }
+      .pvp-hud-pill { max-width: 44vw; font-size: 10.5px; padding: 4px 8px; }
+      .pvp-chat-panel {
+        left: 10px; right: 10px; bottom: 84px;
+        width: auto; max-height: 44vh;
+      }
+      .pvp-chat-list { max-height: 22vh; min-height: 88px; }
     }
     .pvp-chat-msg {
       padding: 6px 9px; border-radius: 10px; font-size: 12.5px; line-height: 1.35;
@@ -2435,6 +2467,18 @@
     }
     .pvp-chat-msg .chat-meta {
       font-size: 10px; font-weight: 700; opacity: 0.72; margin-bottom: 2px;
+    }
+    .pvp-chat-typing {
+      padding: 2px 10px 4px;
+      font-size: 11px; font-style: italic; font-weight: 600;
+      color: #7dd3fc; opacity: 0.9;
+      min-height: 18px;
+      animation: typingPulse 1.15s ease-in-out infinite;
+    }
+    .pvp-chat-typing.hidden { display: none !important; }
+    @keyframes typingPulse {
+      0%, 100% { opacity: 0.52; }
+      50% { opacity: 1; }
     }
     .pvp-chat-quick {
       display: flex; gap: 5px; flex-wrap: nowrap; overflow-x: auto;
@@ -2561,10 +2605,10 @@
         <button class="great-active-btn hidden" id="activeGreatBtn" type="button" title="Greatest Curse đang gánh">💀 <span id="activeGreatCount">0</span></button>
         <button class="buff-active-btn hidden" id="activeBuffBtn" type="button" title="Buff đang có">✨ <span id="activeBuffCount">0</span></button>
         <button class="curse-active-btn hidden" id="activeCurseBtn" type="button" title="Curse đang chịu">☠️ <span id="activeCurseCount">0</span></button>
-        <button class="icon-btn pvp-chat-btn hidden" id="pvpChatBtn" type="button" title="Trò chuyện trực tiếp">💬 Chat<span class="pvp-chat-badge hidden" id="pvpChatBadge">0</span></button>
-        <button class="icon-btn pvp-top-leave-btn hidden" id="pvpTopLeaveBtn" type="button" title="Rời phòng online">🚪 Rời</button>
-        <button class="icon-btn" id="rulesBtn" type="button" title="Luật chơi">❓ Luật</button>
-        <button class="icon-btn" id="muteBtn" type="button" title="Bật/Tắt âm thanh">🔊 Âm</button>
+        <button class="icon-btn pvp-chat-btn hidden" id="pvpChatBtn" type="button" title="Trò chuyện trực tiếp">💬<span class="btn-txt"> Chat</span><span class="pvp-chat-badge hidden" id="pvpChatBadge">0</span></button>
+        <button class="icon-btn pvp-top-leave-btn hidden" id="pvpTopLeaveBtn" type="button" title="Rời phòng online">🚪<span class="btn-txt"> Rời</span></button>
+        <button class="icon-btn" id="rulesBtn" type="button" title="Luật chơi">❓<span class="btn-txt"> Luật</span></button>
+        <button class="icon-btn" id="muteBtn" type="button" title="Bật/Tắt âm thanh">🔊<span class="btn-txt"> Âm</span></button>
       </div>
     </header>
 
@@ -2670,6 +2714,7 @@
   <!-- Start Modal -->
   <div class="overlay" id="startOverlay">
     <div class="modal">
+      <div class="pvp-forfeit-banner hidden" id="pvpForfeitBanner"><span id="pvpForfeitText">⚠️ Đối thủ đã bỏ cuộc</span><button class="pvp-forfeit-close" id="pvpForfeitCloseBtn" type="button" title="Đóng">×</button></div>
       <div class="modal-kicker">Bàn đấu dưới tầng hầm</div>
       <h1 style="margin-bottom:8px;letter-spacing:2.5px;">ĐẠN ĐỎ</h1>
       <p style="margin-bottom:18px;line-height:1.5;font-size:13.5px;">Đấu trí sinh tử bên khẩu shotgun 12-gauge. Đếm đạn thật/giả, tận dụng vật phẩm và hạ gục Dealer.</p>
@@ -2785,6 +2830,7 @@
       <button class="pvp-chat-close" id="pvpChatCloseBtn" type="button" title="Đóng chat">×</button>
     </div>
     <div class="pvp-chat-list" id="pvpChatList"></div>
+    <div class="pvp-chat-typing hidden" id="pvpChatTyping"></div>
     <div class="pvp-chat-quick" id="pvpChatQuick">
       <button type="button" data-msg="GG!">GG!</button>
       <button type="button" data-msg="😂">😂</button>
@@ -4795,6 +4841,7 @@
         state.stats = { roundsCleared: 0, dmgDealt: 0, blanksSurvived: 0, itemsUsed: 0 };
         el.startOverlay.classList.add('hidden');
         el.endOverlay.classList.add('hidden');
+        if (typeof hidePvpForfeitReason === 'function') hidePvpForfeitReason();
         el.curseOverlay.classList.add('hidden');
         el.tableCurseLayer.classList.add('hidden'); el.tableCurseLayer.classList.remove('robo-enter', 'robo-exit');
         el.activeCurseOverlay.classList.add('hidden');
@@ -13522,7 +13569,11 @@
         chatList: document.getElementById('pvpChatList'),
         chatQuick: document.getElementById('pvpChatQuick'),
         chatForm: document.getElementById('pvpChatForm'),
-        chatInput: document.getElementById('pvpChatInput')
+        chatInput: document.getElementById('pvpChatInput'),
+        chatTyping: document.getElementById('pvpChatTyping'),
+        forfeitBanner: document.getElementById('pvpForfeitBanner'),
+        forfeitText: document.getElementById('pvpForfeitText'),
+        forfeitCloseBtn: document.getElementById('pvpForfeitCloseBtn')
       };
 
       function genPvpCode() {
@@ -13635,6 +13686,8 @@
           playerLocked: state.playerLocked,
           dealerLocked: state.dealerLocked,
           sawed: state.sawed,
+          initialLive: state.initialLive || 0,
+          initialBlank: state.initialBlank || 0,
           liveLeft: rem.live,
           blankLeft: rem.blank,
           totalLeft: state.chamber.length,
@@ -13740,7 +13793,11 @@
         updatePvpPill();
         // Placeholder chamber containing only counts (never reveals real order!)
         state.spentHistory = Array.isArray(snap.spentHistory) ? snap.spentHistory.slice() : [];
-        state.chamber = new Array(snap.liveLeft || 0).fill(true).concat(new Array(snap.blankLeft || 0).fill(false));
+        const _spentL = state.spentHistory.filter(x => x === 'live').length;
+        const _spentB = state.spentHistory.filter(x => x === 'blank').length;
+        state.initialLive = (typeof snap.initialLive === 'number') ? snap.initialLive : ((snap.liveLeft || 0) + _spentL);
+        state.initialBlank = (typeof snap.initialBlank === 'number') ? snap.initialBlank : ((snap.blankLeft || 0) + _spentB);
+        state.chamber = new Array(snap.liveLeft || 0).fill('live').concat(new Array(snap.blankLeft || 0).fill('blank'));
         if (el.startOverlay) el.startOverlay.classList.add('hidden');
         if (snap.phase === 'gameover') {
           const guestWon = snap.pvpWinner === 'guest';
@@ -13931,6 +13988,9 @@
         if (pvpEls.chatPanel) pvpEls.chatPanel.classList.add('hidden');
         if (pvpEls.chatBadge) { pvpEls.chatBadge.textContent = '0'; pvpEls.chatBadge.classList.add('hidden'); }
         if (pvpEls.chatList) pvpEls.chatList.innerHTML = '';
+        if (pvpEls.chatTyping) { pvpEls.chatTyping.textContent = ''; pvpEls.chatTyping.classList.add('hidden'); }
+        if (pvp._oppTypingTimer) { clearTimeout(pvp._oppTypingTimer); pvp._oppTypingTimer = null; }
+        if (pvp._myTypingStopTimer) { clearTimeout(pvp._myTypingStopTimer); pvp._myTypingStopTimer = null; }
         updatePvpPill();
       }
 
@@ -13987,10 +14047,55 @@
           if (pvpEls.chatPanel) pvpEls.chatPanel.classList.add('hidden');
         });
       }
+      function setOppTypingIndicator(senderName, isTyping) {
+        if (!pvpEls.chatTyping) return;
+        if (pvp._oppTypingTimer) { clearTimeout(pvp._oppTypingTimer); pvp._oppTypingTimer = null; }
+        if (!isTyping) {
+          pvpEls.chatTyping.textContent = '';
+          pvpEls.chatTyping.classList.add('hidden');
+          return;
+        }
+        const nick = String(senderName || pvp.oppName || 'Đối thủ').trim().slice(0, 24);
+        pvpEls.chatTyping.textContent = `${nick} đang nhập...`;
+        pvpEls.chatTyping.classList.remove('hidden');
+        pvp._oppTypingTimer = setTimeout(() => {
+          if (pvpEls.chatTyping) {
+            pvpEls.chatTyping.textContent = '';
+            pvpEls.chatTyping.classList.add('hidden');
+          }
+          pvp._oppTypingTimer = null;
+        }, 3000);
+      }
+      function sendMyTypingState(isTyping) {
+        if (!pvp.active) return;
+        const now = Date.now();
+        if (isTyping && now - (pvp._lastTypingSentAt || 0) < 1200) return;
+        if (isTyping) pvp._lastTypingSentAt = now;
+        else pvp._lastTypingSentAt = 0;
+        pvpSend({ type: 'chat_typing', name: pvp.myName || getLocalPvpNickname(), typing: !!isTyping });
+      }
+      if (pvpEls.chatInput) {
+        pvpEls.chatInput.addEventListener('input', () => {
+          if (!pvp.active) return;
+          const hasText = pvpEls.chatInput.value.trim().length > 0;
+          if (pvp._myTypingStopTimer) { clearTimeout(pvp._myTypingStopTimer); pvp._myTypingStopTimer = null; }
+          if (hasText) {
+            sendMyTypingState(true);
+            pvp._myTypingStopTimer = setTimeout(() => {
+              sendMyTypingState(false);
+              pvp._myTypingStopTimer = null;
+            }, 2200);
+          } else {
+            sendMyTypingState(false);
+          }
+        });
+      }
       if (pvpEls.chatForm) {
         pvpEls.chatForm.addEventListener('submit', (e) => {
           e.preventDefault();
           if (!pvpEls.chatInput) return;
+          if (pvp._myTypingStopTimer) { clearTimeout(pvp._myTypingStopTimer); pvp._myTypingStopTimer = null; }
+          sendMyTypingState(false);
           sendPvpChatText(pvpEls.chatInput.value);
           pvpEls.chatInput.value = '';
         });
@@ -14013,7 +14118,12 @@
               renderUI();
               if (pvp.role === 'host') pvpBroadcastSync(true);
             }
+          } else if (msg.type === 'opponent_left' && pvp.active) {
+            leavePvpRoomToMenu('⚠️ Đối thủ đã bỏ cuộc', true);
+          } else if (msg.type === 'chat_typing') {
+            setOppTypingIndicator(msg.name || pvp.oppName || 'Đối thủ', !!msg.typing);
           } else if (msg.type === 'chat' && typeof msg.text === 'string') {
+            setOppTypingIndicator('', false);
             appendPvpChatMessage(msg.name || pvp.oppName || 'Đối thủ', msg.text, false);
           } else if (msg.type === 'rematch_request') {
             pvp.oppRematchReady = true;
@@ -14147,7 +14257,21 @@
       if (pvpEls.closeBtn) {
         pvpEls.closeBtn.addEventListener('click', () => pvpEls.overlay.classList.add('hidden'));
       }
-      function leavePvpRoomToMenu(reasonText) {
+      function showPvpForfeitReason(msg) {
+        if (!pvpEls.forfeitBanner) return;
+        if (pvpEls.forfeitText) pvpEls.forfeitText.textContent = msg || '⚠️ Đối thủ đã bỏ cuộc';
+        pvpEls.forfeitBanner.classList.remove('hidden');
+      }
+      function hidePvpForfeitReason() {
+        if (pvpEls.forfeitBanner) pvpEls.forfeitBanner.classList.add('hidden');
+      }
+      if (pvpEls.forfeitCloseBtn) {
+        pvpEls.forfeitCloseBtn.addEventListener('click', hidePvpForfeitReason);
+      }
+      function leavePvpRoomToMenu(reasonText, byOpponentForfeit = false) {
+        if (!byOpponentForfeit && pvp.active) {
+          try { pvpSend({ type: 'opponent_left' }); } catch (_) {}
+        }
         try { stopTurnTimer(); } catch (_) {}
         try { clearTimers(); } catch (_) {}
         pvpCleanup();
@@ -14157,6 +14281,11 @@
         if (el.endOverlay) el.endOverlay.classList.add('hidden');
         if (pvpEls.overlay) pvpEls.overlay.classList.add('hidden');
         if (el.startOverlay) el.startOverlay.classList.remove('hidden');
+        if (byOpponentForfeit) {
+          showPvpForfeitReason(reasonText || '⚠️ Đối thủ đã bỏ cuộc');
+        } else {
+          hidePvpForfeitReason();
+        }
         setNarration(reasonText || 'Đã rời phòng online.');
         setPvpStatus(reasonText || 'Đã rời phòng.');
         renderUI();
@@ -14224,7 +14353,7 @@
                   pvpBroadcastSync(true);
                 } else if ((m.status === 'guest_left' || m.status === 'closed') && pvp.active) {
                   const leftName = pvp.oppName || 'Đối thủ';
-                  leavePvpRoomToMenu(`${leftName} đã rời phòng.`);
+                  leavePvpRoomToMenu(`⚠️ Đối thủ đã bỏ cuộc (${leftName})`, true);
                 }
               };
               metaRef.on('value', onMeta);
@@ -14298,6 +14427,7 @@
               if (m.hostName) pvp.oppName = String(m.hostName).trim().slice(0, 24);
               updatePvpPill();
               if (pvpEls.overlay) pvpEls.overlay.classList.add('hidden');
+              try { rRef.child('meta/status').onDisconnect().set('guest_left'); } catch (_) {}
               rRef.child('meta').update({
                 guestName: pvp.myName,
                 status: 'active'
@@ -14324,7 +14454,7 @@
               const statusRef = rRef.child('meta/status');
               const onStatus = (s) => {
                 if (s.val() === 'closed' && pvp.active) {
-                  leavePvpRoomToMenu('Chủ phòng đã thoát.');
+                  leavePvpRoomToMenu('⚠️ Đối thủ đã bỏ cuộc', true);
                 }
               };
               statusRef.on('value', onStatus);
