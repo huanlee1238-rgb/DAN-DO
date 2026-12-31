@@ -2319,7 +2319,7 @@
       max-width: 240px;
       pointer-events: auto;
     }
-    .pvp-hud-pill.hidden { display: none !important; }
+    .pvp-hud-pill.hidden, .turn-chip.hidden, #bigLivesBadge.hidden { display: none !important; }
     .mag-hud, .narration {
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
@@ -4464,6 +4464,7 @@
         if (state.sawed) buffs.push('🪚 NÒNG CƯA (×2)');
         if (state.playerVest) buffs.push('🦺 GIÁP');
         if (state.dealerCuffed) buffs.push(`⛓️ ${oppChipName} BỊ CÒNG`);
+        if (state.playerCuffed) buffs.push(`⛓️ ${myChipName} BỊ CÒNG`);
         if (state.playerLocked) buffs.push('⚠️ CẮT NGUỒN');
         if (Array.isArray(state.playerDisabledItems) && state.playerDisabledItems.length > 0) {
           const pNames = state.playerDisabledItems.map(id => ITEM_DEFS[id] ? ITEM_DEFS[id].name : id).join(', ');
@@ -5612,8 +5613,11 @@
             state.dealerCuffed = true;
             state.dealerCuffReadyToBreak = false;
             state.dealerCuffTurns = (hasBuffFx('doubleCuffPct') && Math.random() < Math.min(0.85, sumBuffFx('doubleCuffPct'))) ? 2 : 1;
+            triggerCuffAnim('dealer', 'struggle');
             addFloatingText(state.dealerCuffTurns > 1 ? 'CÒNG ×2!' : 'ĐÃ CÒNG!', W * 0.5, H * 0.25, '#e69b1d');
-            say('Đã còng tay Dealer — hắn sẽ mất lượt tiếp theo.');
+            say((typeof pvp !== 'undefined' && pvp.active)
+              ? `Đã còng tay ${getPvpOppLabel('đối thủ')} — sẽ mất lượt tiếp theo.`
+              : 'Đã còng tay Dealer — hắn sẽ mất lượt tiếp theo.');
           }
         } else if (itemId === 'cig') {
           if (state.playerHp >= state.playerMaxHp || state.playerLocked) {
@@ -6090,8 +6094,11 @@
           } else {
             state.playerCuffed = true;
             state.playerCuffReadyToBreak = false;
+            triggerCuffAnim('player', 'struggle');
             addFloatingText('BẠN BỊ CÒNG', W * 0.5, H * 0.78, '#e69b1d');
-            setNarration('Dealer ném còng tay khóa chặt bạn — mất 1 lượt!');
+            setNarration((typeof pvp !== 'undefined' && pvp.active)
+              ? `${getPvpOppLabel('Đối thủ')} ném còng tay khóa chặt bạn — mất 1 lượt!`
+              : 'Dealer ném còng tay khóa chặt bạn — mất 1 lượt!');
           }
         } else if (itemId === 'beer') {
           const ejected = state.chamber.shift();
@@ -8393,7 +8400,7 @@
           type, actor, extra,
           t: 0, dur
         });
-        if (typeof pvp !== 'undefined' && pvp.active && pvp.role === 'host' && !(extra && extra._fromNet)) {
+        if (typeof pvp !== 'undefined' && pvp.active && pvp.role === 'host' && !(extra && (extra._fromNet || extra._skipNet))) {
           const safeExtra = {};
           if (extra && typeof extra === 'object') {
             for (const k of Object.keys(extra)) {
@@ -9091,7 +9098,7 @@
             drawPropHand(52, 10, isPlayer ? -0.25 : Math.PI + 0.25, 0.90, isPlayer, 0.92, 'fist');
             ctx.restore();
             if (Math.random() < Math.min(1, dt * 55)) {
-              spawnParticles(cx + (Math.random() - 0.5) * 20, cy + 2, Math.random() > 0.35 ? '#fbbf24' : '#ffffff', 2, 200, 0.28);
+              spawnParticles(cx + (Math.random() - 0.5) * 20, cy + 2, Math.random() > 0.35 ? '#fbbf24' : '#ffffff', 2, 200, 0.28, true);
             }
           } else if (a.type === 'glass') {
             if (!isPlayer) {
@@ -12925,6 +12932,8 @@
         if (state.phase === 'player' && !state.busy) {
           Sound.init();
           if (typeof pvp !== 'undefined' && pvp.active && pvp.role === 'guest') {
+            state.busy = true;
+            renderUI();
             pvpSend({ type: 'action', action: 'shoot_opp' });
             return;
           }
@@ -12936,6 +12945,8 @@
         if (state.phase === 'player' && !state.busy) {
           Sound.init();
           if (typeof pvp !== 'undefined' && pvp.active && pvp.role === 'guest') {
+            state.busy = true;
+            renderUI();
             pvpSend({ type: 'action', action: 'shoot_self' });
             return;
           }
@@ -13215,15 +13226,28 @@
 
       function getPvpRtdb() {
         if (pvp.rtdb) return pvp.rtdb;
-        if (typeof firebase === 'undefined' || !firebase.apps || !firebase.apps.length || typeof firebase.database !== 'function') {
+        if (typeof firebase === 'undefined' || typeof firebase.database !== 'function') {
+          pvp.lastRtdbErr = 'Chưa tải được Firebase Realtime Database SDK.';
           return null;
         }
         try {
-          pvp.rtdb = (typeof FIREBASE_CONFIG !== 'undefined' && FIREBASE_CONFIG.databaseURL)
-            ? firebase.database(FIREBASE_CONFIG.databaseURL)
+          if (!firebase.apps || !firebase.apps.length) {
+            if (typeof FIREBASE_CONFIG !== 'undefined' && FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId) {
+              firebase.initializeApp(FIREBASE_CONFIG);
+            } else {
+              pvp.lastRtdbErr = 'Thiếu cấu hình FIREBASE_CONFIG.';
+              return null;
+            }
+          }
+          const app = firebase.app();
+          pvp.rtdb = (typeof FIREBASE_CONFIG !== 'undefined' && FIREBASE_CONFIG.databaseURL && typeof app.database === 'function')
+            ? app.database(FIREBASE_CONFIG.databaseURL)
             : firebase.database();
+          pvp.lastRtdbErr = '';
           return pvp.rtdb;
-        } catch (_) {
+        } catch (err) {
+          console.error('RTDB init error:', err);
+          pvp.lastRtdbErr = (err && err.message) ? err.message : String(err);
           return null;
         }
       }
@@ -13286,7 +13310,7 @@
       }
 
       function pvpBroadcastSync(force = false) {
-        if (!pvp.active || pvp.role !== 'host' || !pvp.conn || !pvp.conn.open) return;
+        if (!pvp.active || pvp.role !== 'host' || (!pvp.roomRef && (!pvp.conn || !pvp.conn.open))) return;
         const snap = buildPvpSnapshot();
         const sig = JSON.stringify(snap);
         if (!force && sig === pvp.lastSig) return;
@@ -13380,14 +13404,16 @@
             pvpBroadcastSync(true);
             later(() => {
               if (stolen === 'glass') {
-                const nextShell = state.chamber[0] === 'live' ? 'ĐẠN THẬT (ĐỎ)' : 'ĐẠN GIẢ (XANH)';
-                triggerItemAnim('glass', 'dealer', { dur: 1.0 });
-                pvpSend({ type: 'secret', text: `🔍 Kính Lúp (trộm): Viên kế tiếp là ${nextShell}` });
+                const rawNext = state.chamber[0];
+                const nextShell = rawNext === 'live' ? 'ĐẠN THẬT (ĐỎ)' : 'ĐẠN GIẢ (XANH)';
+                triggerItemAnim('glass', 'dealer', { dur: 1.6, _skipNet: true });
+                pvpSend({ type: 'guest_glass_anim', next: rawNext, noisy: false, dur: 3.4, text: `🔍 Kính Lúp (trộm): Viên kế tiếp là ${nextShell}` });
               } else if (stolen === 'burner') {
                 const idxBack = state.chamber.length > 1 ? randInt(1, state.chamber.length - 1) : 0;
-                const shellTxt = state.chamber[idxBack] === 'live' ? 'ĐẠN THẬT (ĐỎ)' : 'ĐẠN GIẢ (XANH)';
-                triggerItemAnim('burner', 'dealer', { dur: 1.0 });
-                pvpSend({ type: 'secret', text: `📱 Điện Thoại (trộm): Viên thứ ${idxBack + 1} là ${shellTxt}` });
+                const rawShell = state.chamber[idxBack];
+                const shellTxt = rawShell === 'live' ? 'ĐẠN THẬT (ĐỎ)' : 'ĐẠN GIẢ (XANH)';
+                triggerItemAnim('burner', 'dealer', { dur: 1.6, _skipNet: true });
+                pvpSend({ type: 'guest_burner_anim', shellType: rawShell, posLbl: state.chamber.length <= 1 ? 'VIÊN HIỆN TẠI' : `VIÊN THỨ ${idxBack + 1}`, lbl: rawShell === 'live' ? 'ĐẠN THẬT' : 'ĐẠN GIẢ', text: `📱 Điện Thoại (trộm): Viên thứ ${idxBack + 1} là ${shellTxt}` });
               } else {
                 const tmpIdx = addItemToSlot(state.dealerItems, stolen, maxDealerBag() + 1);
                 const ok = useDealerItem(stolen);
@@ -13403,9 +13429,10 @@
             const itemId = state.dealerItems[idx];
             if (!itemId || isItemDisabledFor('dealer', itemId)) return;
             if (itemId === 'glass') {
-              const nextShell = state.chamber[0] === 'live' ? 'ĐẠN THẬT (ĐỎ)' : 'ĐẠN GIẢ (XANH)';
-              triggerItemAnim('glass', 'dealer', { dur: 1.0 });
-              pvpSend({ type: 'secret', text: `🔍 Kính Lúp: Viên kế tiếp là ${nextShell}` });
+              const rawNext = state.chamber[0];
+              const nextShell = rawNext === 'live' ? 'ĐẠN THẬT (ĐỎ)' : 'ĐẠN GIẢ (XANH)';
+              triggerItemAnim('glass', 'dealer', { dur: 1.6, _skipNet: true });
+              pvpSend({ type: 'guest_glass_anim', next: rawNext, noisy: false, dur: 3.4, text: `🔍 Kính Lúp: Viên kế tiếp là ${nextShell}` });
               removeItemAtSlot(state.dealerItems, idx);
               setNarration(`${getPvpOppLabel('Đối thủ')} đã dùng Kính Lúp soi nòng súng...`);
               renderUI();
@@ -13414,17 +13441,22 @@
             }
             if (itemId === 'burner') {
               const idxBack = state.chamber.length > 1 ? randInt(1, state.chamber.length - 1) : 0;
-              const shellTxt = state.chamber[idxBack] === 'live' ? 'ĐẠN THẬT (ĐỎ)' : 'ĐẠN GIẢ (XANH)';
-              triggerItemAnim('burner', 'dealer', { dur: 1.0 });
-              pvpSend({ type: 'secret', text: `📱 Điện Thoại: Viên thứ ${idxBack + 1} là ${shellTxt}` });
+              const rawShell = state.chamber[idxBack];
+              const shellTxt = rawShell === 'live' ? 'ĐẠN THẬT (ĐỎ)' : 'ĐẠN GIẢ (XANH)';
+              triggerItemAnim('burner', 'dealer', { dur: 1.6, _skipNet: true });
+              pvpSend({ type: 'guest_burner_anim', shellType: rawShell, posLbl: state.chamber.length <= 1 ? 'VIÊN HIỆN TẠI' : `VIÊN THỨ ${idxBack + 1}`, lbl: rawShell === 'live' ? 'ĐẠN THẬT' : 'ĐẠN GIẢ', text: `📱 Điện Thoại: Viên thứ ${idxBack + 1} là ${shellTxt}` });
               removeItemAtSlot(state.dealerItems, idx);
               setNarration(`${getPvpOppLabel('Đối thủ')} đã dùng Điện Thoại nghe lén hộp đạn...`);
               renderUI();
               pvpBroadcastSync(true);
               return;
             }
-            removeItemAtSlot(state.dealerItems, idx);
-            useDealerItem(itemId);
+            if (itemId === 'cuffs' && state.playerCuffed) {
+              pvpSend({ type: 'secret', text: 'Đối thủ đang bị còng sẵn rồi!' });
+              return;
+            }
+            const usedOk = useDealerItem(itemId);
+            if (!usedOk) return;
             renderUI();
             pvpBroadcastSync(true);
           }
@@ -13480,10 +13512,33 @@
             const mirroredActor = msg.actor === 'player' ? 'dealer' : 'player';
             Sound.playItem(msg.itemType);
             triggerItemAnim(msg.itemType, mirroredActor, Object.assign({}, msg.extra || {}, { _fromNet: true }));
+          } else if (msg.type === 'guest_glass_anim' && pvp.role === 'guest') {
+            Sound.playItem('glass');
+            triggerItemAnim('glass', 'player', { dur: msg.dur || 3.4, next: msg.next, noisy: !!msg.noisy, _fromNet: true });
+            later(() => { fx.screenShake = Math.max(fx.screenShake, 8); spawnParticles(W * 0.5, H * 0.52, '#7dd3fc', 16, 220, 0.45, true); }, 220);
+            later(() => { fx.screenShake = Math.max(fx.screenShake, 6); Sound.playLoad(); spawnParticles(W * 0.5, H * 0.56, '#cbd5e1', 10, 140, 0.35, true); }, 820);
+            later(() => {
+              showPeekToast(msg.next === 'live' ? 'VIÊN HIỆN TẠI: ĐẠN THẬT 🔴' : 'VIÊN HIỆN TẠI: ĐẠN GIẢ 🔵', msg.next, 1750);
+              if (msg.text) setNarration(msg.text);
+            }, 1450);
+          } else if (msg.type === 'guest_burner_anim' && pvp.role === 'guest') {
+            Sound.playItem('burner');
+            fx.burnerSeq = {
+              phase: 'waiting', t: 0, introT: 0, autoTapT: 0, tapPulse: 0,
+              shellType: msg.shellType, lbl: msg.lbl, posLbl: msg.posLbl,
+              toastMs: 1650, prefix: '', revealed: false, redTriggered: false, snapTriggered: false, hovered: false
+            };
+            if (msg.text) setNarration('📱 Điện thoại đang kết nối tin mật...');
           } else if (msg.type === 'reload_anim' && pvp.role === 'guest') {
-            Sound.playRack();
-            fx.reloadAnim = { total: msg.total, live: msg.live, blank: msg.blank, blind: false, t: 0, dur: msg.dur || 2.65 };
+            const loadDurMs = Math.round((msg.dur || 2.65) * 1000);
+            const tot = Math.max(1, msg.total || 1);
+            fx.reloadAnim = { total: tot, live: msg.live, blank: msg.blank, blind: false, t: 0, dur: msg.dur || 2.65 };
             fx.reloadPreview = { live: msg.live, blank: msg.blank, timer: msg.prevTime || 2.65, dur: msg.prevTime || 2.65 };
+            for (let i = 0; i < tot; i++) {
+              const clickAt = Math.round(loadDurMs * (0.26 + 0.48 * ((i + 0.78) / tot)));
+              later(() => Sound.playLoad(), clickAt);
+            }
+            later(() => Sound.playRack(), loadDurMs);
           } else if (msg.type === 'shot_anim' && pvp.role === 'guest') {
             const mirroredTarget = msg.target === 'player' ? 'dealer' : 'player';
             fx.gunTargetAngle = mirroredTarget === 'dealer' ? -Math.PI / 2 : Math.PI / 2;
@@ -13615,7 +13670,6 @@
               const onIn = (snap) => {
                 const msg = snap.val();
                 if (!msg || typeof msg !== 'object') return;
-                if (msg.ts && msg.ts < pvp.sessionStart - 2000) return;
                 handlePvpMessage(msg);
               };
               inRef.on('child_added', onIn);
@@ -13626,6 +13680,10 @@
             return;
           }
 
+          if (typeof FIREBASE_CONFIG !== 'undefined' && FIREBASE_CONFIG.databaseURL && pvp.lastRtdbErr) {
+            setPvpStatus('Lỗi Firebase RTDB: ' + pvp.lastRtdbErr);
+            return;
+          }
           if (typeof Peer === 'undefined') {
             setPvpStatus('Chưa kết nối được Firebase Realtime Database hoặc PeerJS.');
             return;
@@ -13694,7 +13752,6 @@
               const onOut = (s) => {
                 const msg = s.val();
                 if (!msg || typeof msg !== 'object') return;
-                if (msg.ts && msg.ts < pvp.sessionStart - 2000) return;
                 handlePvpMessage(msg);
               };
               outRef.on('child_added', onOut);
@@ -13718,6 +13775,10 @@
             return;
           }
 
+          if (typeof FIREBASE_CONFIG !== 'undefined' && FIREBASE_CONFIG.databaseURL && pvp.lastRtdbErr) {
+            setPvpStatus('Lỗi Firebase RTDB: ' + pvp.lastRtdbErr);
+            return;
+          }
           if (typeof Peer === 'undefined') {
             setPvpStatus('Chưa kết nối được Firebase Realtime Database hoặc PeerJS.');
             return;
