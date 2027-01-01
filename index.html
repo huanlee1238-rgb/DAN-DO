@@ -2172,6 +2172,13 @@
         content: attr(data-icon);
         font-size: 12.5px;
       }
+      #fullscreenBtn .btn-txt {
+        display: none;
+      }
+      #fullscreenBtn {
+        padding-left: 7px;
+        padding-right: 7px;
+      }
       .stage-hud {
         padding: 6px max(7px, env(safe-area-inset-right)) 0 max(7px, env(safe-area-inset-left));
         gap: 5px;
@@ -2788,7 +2795,31 @@
       .pvp-score-row .ps-val { font-size: 11.5px; }
       .pvp-score-sub { font-size: 8.5px; }
       .pvp-ping-pill { font-size: 9.5px; padding: 1px 6px; margin-top: 1px; }
-      .stage-hud .narration { font-size: 10.5px; padding: 3px 8px; }
+      .stage-hud {
+        padding-top: 2px !important;
+      }
+      .stage-hud .status-banner {
+        max-width: calc(100vw - 200px) !important;
+        gap: 2px !important;
+      }
+      .stage-hud .status-banner > div:first-child {
+        flex-wrap: nowrap !important;
+        gap: 5px !important;
+      }
+      .stage-hud .turn-chip {
+        font-size: 9.5px !important;
+        padding: 2px 7px !important;
+        white-space: nowrap;
+      }
+      .stage-hud .narration {
+        font-size: 10px !important;
+        padding: 2px 8px !important;
+        line-height: 1.2 !important;
+        max-width: 56vw;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
     }
   
     /* === PvP Rock-Paper-Scissors Overlay === */
@@ -2876,6 +2907,229 @@
     .pvp-rps-verdict.lose { background: rgba(248, 113, 113, 0.18); color: #fca5a5; }
     .pvp-rps-verdict.tie { background: rgba(251, 191, 36, 0.18); color: #fde047; }
 
+    #fullscreenBtn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    #fullscreenBtn svg {
+      width: 14px;
+      height: 14px;
+      display: block;
+      flex-shrink: 0;
+    }
+    #fullscreenBtn.is-fullscreen {
+      border-color: rgba(251, 191, 36, 0.55);
+      color: #fde68a;
+    }
+
+    /* === PvP Electronic Waiting Board Overlay === */
+    .pvp-wait-overlay {
+      position: fixed; inset: 0; z-index: 9500;
+      display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(circle at 50% 42%, rgba(16, 24, 32, 0.94), rgba(3, 6, 10, 0.97));
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      padding: 14px;
+    }
+    .pvp-wait-overlay.hidden { display: none !important; }
+    .pvp-wait-board {
+      width: min(740px, 96vw);
+      background: linear-gradient(180deg, #10161d 0%, #090d12 100%);
+      border: 2px solid rgba(251, 191, 36, 0.45);
+      border-radius: 16px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 28px rgba(245, 158, 11, 0.14);
+      padding: 16px 20px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+    .pvp-wait-board::before {
+      content: "";
+      position: absolute; inset: 0;
+      background: repeating-linear-gradient(0deg, rgba(255,255,255,0.018) 0px, rgba(255,255,255,0.018) 1px, transparent 1px, transparent 3px);
+      pointer-events: none;
+    }
+    .pvp-wait-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: 10px;
+      position: relative;
+      z-index: 1;
+      flex-wrap: wrap;
+    }
+    .pvp-wait-mode-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      font-family: 'Courier New', monospace;
+      font-size: 13px; font-weight: 800; letter-spacing: 0.08em;
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.42);
+      border-radius: 8px;
+      padding: 5px 12px;
+      text-shadow: 0 0 8px rgba(251, 191, 36, 0.45);
+    }
+    .pvp-wait-code-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-family: 'Courier New', monospace;
+      font-size: 13px; font-weight: 800; letter-spacing: 0.12em;
+      color: #e2e8f0;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 8px;
+      padding: 4px 10px;
+      cursor: pointer;
+    }
+    .pvp-wait-code-chip:hover { border-color: rgba(251, 191, 36, 0.65); color: #fef3c7; }
+    .pvp-wait-code-chip.hidden { display: none !important; }
+    .pvp-wait-main {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: 16px;
+      position: relative;
+      z-index: 1;
+      padding: 12px 10px;
+      background: rgba(4, 7, 11, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 12px;
+    }
+    .pvp-wait-col {
+      display: flex; flex-direction: column; gap: 5px;
+      min-width: 0;
+    }
+    .pvp-wait-col.right { text-align: right; align-items: flex-end; }
+    .pvp-wait-kicker {
+      font-size: 10px; font-weight: 800; letter-spacing: 0.14em;
+      color: #64748b;
+      text-transform: uppercase;
+    }
+    .pvp-wait-status {
+      font-family: 'Courier New', monospace;
+      font-size: 15px; font-weight: 800; line-height: 1.35;
+      color: #38bdf8;
+      text-shadow: 0 0 10px rgba(56, 189, 248, 0.45);
+      transition: color 0.25s ease, text-shadow 0.25s ease;
+    }
+    .pvp-wait-status.matched {
+      color: #4ade80;
+      text-shadow: 0 0 14px rgba(74, 222, 128, 0.72);
+    }
+    .pvp-wait-status.entering {
+      color: #fde047;
+      text-shadow: 0 0 14px rgba(253, 224, 71, 0.65);
+    }
+    .pvp-wait-host {
+      font-family: 'Courier New', monospace;
+      font-size: 16px; font-weight: 800;
+      color: #f8fafc;
+      text-shadow: 0 0 10px rgba(248, 250, 252, 0.25);
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .pvp-wait-opp {
+      font-family: 'Courier New', monospace;
+      font-size: 12px; font-weight: 700;
+      color: #86efac;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .pvp-wait-opp.hidden { display: none !important; }
+    .pvp-wait-spinner {
+      width: 96px; height: 96px;
+      border-radius: 50%;
+      border: 2px solid rgba(251, 191, 36, 0.25);
+      background: radial-gradient(circle, rgba(24, 34, 44, 0.9) 0%, rgba(7, 10, 14, 0.95) 70%);
+      box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.8), 0 0 18px rgba(251, 191, 36, 0.14);
+      position: relative;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .pvp-wait-orbit {
+      position: absolute; inset: 0;
+      animation: pvpShellOrbit 2.1s linear infinite;
+    }
+    .pvp-wait-board.is-matched .pvp-wait-orbit {
+      animation-duration: 0.72s;
+    }
+    .pvp-wait-shell {
+      position: absolute;
+      left: 50%;
+      width: 18px;
+      height: 36px;
+      margin-left: -9px;
+      border-radius: 4px 4px 2px 2px;
+      box-shadow: 0 0 12px rgba(0, 0, 0, 0.6);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      overflow: hidden;
+    }
+    .pvp-wait-shell::after {
+      content: "";
+      display: block;
+      width: 100%;
+      height: 11px;
+      background: linear-gradient(90deg, #92400e 0%, #fde68a 45%, #b45309 100%);
+      border-top: 1px solid rgba(0,0,0,0.45);
+    }
+    .pvp-wait-shell.red {
+      top: 5px;
+      background: linear-gradient(90deg, #7f1d1d 0%, #ef4444 45%, #991b1b 100%);
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.65);
+    }
+    .pvp-wait-shell.blue {
+      bottom: 5px;
+      transform: rotate(180deg);
+      background: linear-gradient(90deg, #1e3a8a 0%, #3b82f6 45%, #1d4ed8 100%);
+      box-shadow: 0 0 12px rgba(59, 130, 246, 0.65);
+    }
+    @keyframes pvpShellOrbit {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .pvp-wait-actions {
+      display: flex; justify-content: center; gap: 10px;
+      position: relative; z-index: 1;
+    }
+    .pvp-wait-leave-btn {
+      padding: 9px 22px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(248, 113, 113, 0.55);
+      background: rgba(127, 29, 29, 0.28);
+      color: #fecaca;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+    .pvp-wait-leave-btn:hover { background: rgba(185, 28, 28, 0.45); transform: translateY(-1px); }
+    @media (max-width: 560px) {
+      .pvp-wait-board { padding: 14px 14px 16px; gap: 12px; }
+      .pvp-wait-main { grid-template-columns: 1fr; text-align: center; gap: 12px; }
+      .pvp-wait-col.right { text-align: center; align-items: center; }
+      .pvp-wait-spinner { margin: 0 auto; width: 82px; height: 82px; }
+      .pvp-wait-shell { width: 15px; height: 30px; margin-left: -7.5px; }
+      .pvp-wait-status { font-size: 13.5px; }
+      .pvp-wait-host { font-size: 14.5px; }
+    }
+    @media (max-height: 460px) and (orientation: landscape) {
+      .pvp-wait-board { padding: 10px 16px 12px; gap: 10px; }
+      .pvp-wait-main { padding: 8px 10px; }
+      .pvp-wait-spinner { width: 72px; height: 72px; }
+      .pvp-wait-shell { width: 14px; height: 27px; margin-left: -7px; }
+      .pvp-wait-status { font-size: 13px; }
+    }
   </style>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js" defer></script>
@@ -2916,6 +3170,7 @@
         <button class="icon-btn pvp-top-leave-btn hidden" id="pvpTopLeaveBtn" type="button" title="Rời phòng online">🚪<span class="btn-txt"> Rời</span></button>
         <button class="icon-btn" id="rulesBtn" type="button" title="Luật chơi">❓<span class="btn-txt"> Luật</span></button>
         <button class="icon-btn" id="muteBtn" type="button" title="Bật/Tắt âm thanh">🔊<span class="btn-txt"> Âm</span></button>
+        <button class="icon-btn" id="fullscreenBtn" type="button" title="Toàn màn hình" aria-label="Toàn màn hình"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg><span class="btn-txt">Full</span></button>
       </div>
     </header>
 
@@ -3162,6 +3417,34 @@
 
   <div class="pvp-ping-pill pvp-ping-opp hidden" id="pvpPingOpp" title="Ping đối thủ">ĐT 🟢 --ms</div>
   <div class="pvp-ping-pill pvp-ping-me hidden" id="pvpPingPill" title="Ping của bạn">🟢 --ms</div>
+  <div class="pvp-wait-overlay hidden" id="pvpWaitOverlay" role="dialog" aria-modal="true" aria-label="Bảng chờ ghép trận Online">
+    <div class="pvp-wait-board" id="pvpWaitBoard">
+      <div class="pvp-wait-top">
+        <div class="pvp-wait-mode-pill" id="pvpWaitMode">🌐 ĐẤU ONLINE · CỔ ĐIỂN</div>
+        <button class="pvp-wait-code-chip hidden" id="pvpWaitCodeBtn" type="button" title="Chạm để sao chép mã phòng">MÃ: <span id="pvpWaitCode">-----</span> 📋</button>
+      </div>
+      <div class="pvp-wait-main">
+        <div class="pvp-wait-col left">
+          <div class="pvp-wait-kicker">TRẠNG THÁI</div>
+          <div class="pvp-wait-status" id="pvpWaitStatus">Đang chờ một người vào...</div>
+        </div>
+        <div class="pvp-wait-spinner" aria-hidden="true">
+          <div class="pvp-wait-orbit">
+            <div class="pvp-wait-shell red"></div>
+            <div class="pvp-wait-shell blue"></div>
+          </div>
+        </div>
+        <div class="pvp-wait-col right">
+          <div class="pvp-wait-kicker">CHỦ PHÒNG</div>
+          <div class="pvp-wait-host" id="pvpWaitHost">Chủ phòng</div>
+          <div class="pvp-wait-opp hidden" id="pvpWaitOpp">VS Đối thủ</div>
+        </div>
+      </div>
+      <div class="pvp-wait-actions">
+        <button class="pvp-wait-leave-btn" id="pvpWaitLeaveBtn" type="button">🚪 Rời phòng</button>
+      </div>
+    </div>
+  </div>
     <div class="pvp-chat-typing-float hidden" id="pvpChatTypingFloat"></div>
   <div class="pvp-chat-panel hidden" id="pvpChatPanel" aria-label="Trò chuyện PvP">
     <div class="pvp-chat-head">
@@ -4869,6 +5152,7 @@
         rulesBtn: document.getElementById('rulesBtn'),
         closeRulesBtn: document.getElementById('closeRulesBtn'),
         muteBtn: document.getElementById('muteBtn'),
+        fullscreenBtn: document.getElementById('fullscreenBtn'),
         restartBtn: document.getElementById('restartBtn'),
         endHeroIcon: document.getElementById('endHeroIcon'),
         endRematchStatus: document.getElementById('endRematchStatus'),
@@ -7384,13 +7668,10 @@
         bctx.fillStyle = amb;
         bctx.fillRect(0, 0, W, H);
 
-        // 4. First-person perspective 3D table (extra-wide long table for unobstructed center shotgun & side trays)
-        const tyTop = H * 0.305;
-        const tyBot = H * 1.03;
-        const tLeftTop = W * 0.085;
-        const tRightTop = W * 0.915;
-        const tLeftBot = -W * 0.14;
-        const tRightBot = W * 1.14;
+        // 4. First-person perspective 3D table (portrait-phone proportions centered on landscape & desktop)
+        const tb = getTableBounds();
+        const { tyTop, tyBot, tLeftTop, tRightTop, tLeftBot, tRightBot, padT, padB, fLT, fRT, fLB, fRB } = tb;
+        const refW = tb.refW;
 
         // Receding 3D concrete floor lines on lower left/right sides of the table
         bctx.strokeStyle = 'rgba(255,255,255,0.03)';
@@ -7437,13 +7718,17 @@
         bctx.stroke();
 
         // Perspective brass corner bolts along the outer steel table frame
+        const boltY34 = tyTop + (tyBot - tyTop) * 0.34;
+        const boltY90 = H * 0.90;
+        const bT34 = (boltY34 - tyTop) / Math.max(1, tyBot - tyTop);
+        const bT90 = (boltY90 - tyTop) / Math.max(1, tyBot - tyTop);
         const bolts = [
           [tLeftTop + 18, tyTop + 10, 3.0],
           [tRightTop - 18, tyTop + 10, 3.0],
-          [tLeftTop + 8, tyTop + (tyBot - tyTop) * 0.34, 4.0],
-          [tRightTop - 8, tyTop + (tyBot - tyTop) * 0.34, 4.0],
-          [W * 0.04, H * 0.90, 5.2],
-          [W * 0.96, H * 0.90, 5.2]
+          [tLeftTop + (tLeftBot - tLeftTop) * bT34 + 14, boltY34, 4.0],
+          [tRightTop + (tRightBot - tRightTop) * bT34 - 14, boltY34, 4.0],
+          [Math.max(12, tLeftTop + (tLeftBot - tLeftTop) * bT90 + refW * 0.05), boltY90, 5.2],
+          [Math.min(W - 12, tRightTop + (tRightBot - tRightTop) * bT90 - refW * 0.05), boltY90, 5.2]
         ];
         bolts.forEach(([bx, by, br]) => {
           bctx.fillStyle = '#090b0d';
@@ -7454,13 +7739,7 @@
           bctx.beginPath(); bctx.ellipse(bx, by, br, br * 0.62, 0, 0, Math.PI * 2); bctx.fill();
         });
 
-        // Inner recessed 3D green-charcoal felt playing surface
-        const padT = 12;
-        const padB = 0;
-        const fLT = tLeftTop + W * 0.025;
-        const fRT = tRightTop - W * 0.025;
-        const fLB = tLeftBot + W * 0.07;
-        const fRB = tRightBot - W * 0.07;
+        // Inner recessed 3D green-charcoal felt playing surface (uses tb bounds)
         bctx.beginPath();
         bctx.moveTo(fLT, tyTop + padT);
         bctx.lineTo(fRT, tyTop + padT);
@@ -7484,10 +7763,10 @@
         bctx.strokeStyle = 'rgba(230, 155, 29, 0.16)';
         bctx.lineWidth = 1.4;
         bctx.setLineDash([8, 6]);
-        const sLT = fLT + W * 0.018;
-        const sRT = fRT - W * 0.018;
-        const sLB = fLB + W * 0.032;
-        const sRB = fRB - W * 0.032;
+        const sLT = fLT + refW * 0.018;
+        const sRT = fRT - refW * 0.018;
+        const sLB = fLB + refW * 0.032;
+        const sRB = fRB - refW * 0.032;
         bctx.beginPath();
         bctx.moveTo(sLT, tyTop + padT + 8);
         bctx.lineTo(sRT, tyTop + padT + 8);
@@ -7523,7 +7802,9 @@
 
         // Corner industrial bolts on steel frame
         bctx.fillStyle = '#475569';
-        [[tLeftTop + 14, tyTop + 6], [tRightTop - 14, tyTop + 6], [W * 0.05, H * 0.94], [W * 0.95, H * 0.94]].forEach(([rx, ry]) => {
+        const rY94 = H * 0.94;
+        const rT94 = (rY94 - tyTop) / Math.max(1, tyBot - tyTop);
+        [[tLeftTop + 14, tyTop + 6], [tRightTop - 14, tyTop + 6], [Math.max(10, tLeftTop + (tLeftBot - tLeftTop) * rT94 + refW * 0.05), rY94], [Math.min(W - 10, tRightTop + (tRightBot - tRightTop) * rT94 - refW * 0.05), rY94]].forEach(([rx, ry]) => {
           bctx.beginPath();
           bctx.arc(rx, ry, 2.8, 0, Math.PI * 2);
           bctx.fill();
@@ -7604,16 +7885,37 @@
         }
       }
 
+      // Unified tabletop bounds: keeps portrait phone unchanged, scales landscape phone & desktop to portrait-phone proportions
+      function getTableBounds() {
+        const isPortrait = W < 580 && H >= W;
+        const refW = isPortrait ? W : Math.min(W, Math.max(360, H * 0.72));
+        const cx = W * 0.5;
+        const tyTop = H * 0.305;
+        const tyBot = H * 1.03;
+        const tLeftTop = cx - refW * 0.415;
+        const tRightTop = cx + refW * 0.415;
+        const tLeftBot = cx - refW * 0.64;
+        const tRightBot = cx + refW * 0.64;
+        const padT = 12;
+        const padB = 0;
+        const fLT = tLeftTop + refW * 0.025;
+        const fRT = tRightTop - refW * 0.025;
+        const fLB = tLeftBot + refW * 0.07;
+        const fRB = tRightBot - refW * 0.07;
+        return { isPortrait, refW, cx, tyTop, tyBot, tLeftTop, tRightTop, tLeftBot, tRightBot, padT, padB, fLT, fRT, fLB, fRB };
+      }
+
       function getLayoutMetrics() {
         const isShortLand = H < 350 && W > H;
         const isPortrait = W < 580 && H >= W;
+        const tb = getTableBounds();
         return {
           isShortLand,
           isPortrait,
-          dealerY: isShortLand ? H * 0.24 : isPortrait ? H * 0.235 : H * 0.22,
-          gunY: isShortLand ? H * 0.56 : isPortrait ? H * 0.53 : H * 0.54,
-          dealerScale: isShortLand ? Math.min(H / 380, 0.70) : isPortrait ? Math.min(W / 540, H / 640, 0.84) : Math.min(W / 920, H / 600, 1.04),
-          gunScale: isShortLand ? Math.min(H / 340, 0.70) : isPortrait ? Math.min(W / 460, H / 560, 0.88) : Math.min(W / 700, H / 520, 1.02),
+          dealerY: isShortLand ? H * 0.255 : isPortrait ? H * 0.24 : (H < 500 && W > H ? H * 0.248 : H * 0.228),
+          gunY: isShortLand ? H * 0.565 : isPortrait ? H * 0.535 : H * 0.545,
+          dealerScale: isShortLand ? Math.min(H / 350, 0.78) : isPortrait ? Math.min(W / 510, H / 610, 0.90) : (H < 500 && W > H ? Math.min(tb.refW / 440, H / 470, 0.88) : Math.min(tb.refW / 500, H / 560, 1.02)),
+          gunScale: isShortLand ? Math.min(H / 340, 0.70) : isPortrait ? Math.min(W / 460, H / 560, 0.88) : Math.min(tb.refW / 460, H / 520, 0.92),
           rackCompact: isShortLand || isPortrait
         };
       }
@@ -7996,13 +8298,16 @@
             const yLift = (hovered ? -10 : 0) + gy + riseOffY;
             const drawX = x + gx;
             const drawY = y + yLift;
-            const objCx = drawX + slotW * 0.5;
-            const showLabel = !lm.isShortLand && slotH >= 34;
-            const baseShadowY = y + slotH * (showLabel ? 0.68 : 0.74);
-            const objCy = drawY + slotH * (showLabel ? 0.42 : 0.50);
+            const vpXSlot = W * 0.5;
+            const perspPull = (isPlayer ? 0.055 : 0.075) * 0.5;
+            const rawCx = drawX + slotW * 0.5;
+            const objCx = rawCx + (vpXSlot - rawCx) * perspPull;
+            const showLabel = !lm.isShortLand && slotH >= 30;
+            const baseShadowY = y + slotH * (showLabel ? 0.66 : 0.72);
+            const objCy = drawY + slotH * (showLabel ? 0.43 : 0.50);
             const lampShift = Math.sin(fx.time * 0.72) * 3.5 - fx.camX * 2.5;
-            const hScale = Math.min(1.0, slotH / Math.max(1, rH));
-            const propScale = (lm.isShortLand ? 0.82 : lm.isPortrait ? 1.06 : 1.22) * depthScale * hScale * (hovered ? 1.14 : 1.0) * (0.65 + 0.35 * riseEase);
+            const sizeFit = Math.min(slotW / 44, slotH / 42);
+            const propScale = Math.max(0.56, Math.min(1.22, sizeFit * (isPlayer ? 1.02 : 0.86))) * (hovered ? 1.14 : 1.0) * (0.65 + 0.35 * riseEase);
             const pulseAmt = canStealDealer ? (hasCurseFx('dimAdr') ? 0.4 : (0.65 + 0.35 * Math.sin(fx.time * 8))) : 0;
 
             ctx.globalAlpha = (isGlassGlitch ? 0.92 : (disabled ? 0.48 : 1)) * fx.gunVisibility * riseEase;
@@ -8102,38 +8407,39 @@
           const depthScale = isPlayer ? 1.08 : (lm.isPortrait ? 0.72 : (isCompactLand ? 0.78 : 0.84));
           const cnt = Math.max(8, itemCount || 0);
           const colsPerWing = Math.max(2, Math.ceil(cnt / 4));
-          const trayPad = isCompactLand ? 5 : (isPlayer ? 10 : 7);
-          const cellGap = Math.round(gap * (isCompactLand ? 0.70 : (isPlayer ? 1.25 : 0.90)));
-          const fTopY = H * 0.305 + 12;
-          const fBotY = H * 1.03;
+          const trayPad = isCompactLand ? 4 : (isPlayer ? 8 : 6);
+          const cellGap = Math.round(gap * (isCompactLand ? 0.55 : (isPlayer ? 1.0 : 0.80)));
+          const tb = getTableBounds();
+          const fTopY = tb.tyTop + tb.padT;
+          const fBotY = tb.tyBot;
           // Budget available height across BOTH trays + wing labels so they NEVER overlap on desktop or landscape phone!
-          const availTableH = Math.max(120, H * 0.94 - fTopY - (isCompactLand ? 38 : 66));
-          const share = isPlayer ? 0.54 : 0.46;
+          const availTableH = Math.max(120, H * 0.945 - fTopY - (isCompactLand ? 42 : 68));
+          const share = isPlayer ? 0.55 : 0.45;
           const maxBoxH = Math.floor(availTableH * share);
-          const extrude = isCompactLand ? 4 : (isPlayer ? 9 : 6);
+          const extrude = isCompactLand ? 3 : (isPlayer ? 8 : 5);
           const maxCellH = Math.max(26, Math.floor((maxBoxH - trayPad * 2 - cellGap - extrude * 0.8) / 2));
           const rawCellH = Math.round(itemH * depthScale);
           const cellH = Math.min(rawCellH, maxCellH);
           const rowStepY = cellH + cellGap + extrude * 0.4;
           const boxH = cellH + rowStepY + trayPad * 2 + extrude * 0.4;
-          // Keep Dealer tray strictly below the back rim + clearance for hands & label
+          // Keep Dealer tray strictly below the back rim + clearance for Dealer's gloves & wing label
           const minTopY = isPlayer
-            ? (fTopY + availTableH * 0.46 + (isCompactLand ? 20 : 34))
-            : (fTopY + (isCompactLand ? 16 : (lm.isPortrait ? 26 : 24)));
-          const maxTopY = Math.max(minTopY, H * 0.955 - boxH);
+            ? (fTopY + availTableH * 0.45 + (isCompactLand ? 24 : 36))
+            : (fTopY + (isCompactLand ? 22 : (lm.isPortrait ? 28 : 28)));
+          const maxTopY = Math.max(minTopY, H * 0.96 - boxH);
           const topY = Math.max(minTopY, Math.min(maxTopY, centerY - boxH * 0.5));
           // Evaluate exact felt edge at the NARROWEST (topY) edge so tray NEVER pokes off the table
           const tTopNorm = Math.max(0, Math.min(1, (topY - fTopY) / Math.max(1, fBotY - fTopY)));
-          const feltLeft = (W * 0.110) * (1 - tTopNorm) + (-W * 0.070) * tTopNorm;
-          const feltRight = W - feltLeft;
-          const outerMargin = lm.isPortrait ? (isPlayer ? 14 : 20) : (isCompactLand ? 16 : (isPlayer ? 20 : 32));
+          const feltLeft = tb.fLT * (1 - tTopNorm) + tb.fLB * tTopNorm;
+          const feltRight = tb.fRT * (1 - tTopNorm) + tb.fRB * tTopNorm;
+          const outerMargin = lm.isPortrait ? (isPlayer ? 14 : 18) : (isCompactLand ? 8 : (isPlayer ? 12 : 16));
           const tableLeft = Math.max(outerMargin, feltLeft + outerMargin);
           const tableRight = Math.min(W - outerMargin, feltRight - outerMargin);
           const centerGap = lm.isPortrait
-            ? Math.max(22, W * 0.07)
+            ? Math.max(28, W * 0.085)
             : (isCompactLand
-              ? Math.max(96, Math.min(170, W * 0.18))
-              : (isPlayer ? Math.min(260, W * 0.24) : Math.min(220, W * 0.22)));
+              ? Math.max(30, tb.refW * 0.105)
+              : Math.max(40, tb.refW * 0.12));
           const boxW = Math.max(80, Math.floor(((tableRight - tableLeft) - centerGap) * 0.5));
           const cellW = Math.max(28, Math.floor((boxW - trayPad * 2 - cellGap * (colsPerWing - 1)) / colsPerWing));
           const leftX = tableLeft;
@@ -8256,20 +8562,40 @@
         drawTwoFourSlotTrays(dealerY, false, state.dealerItems.length);
         drawTwoFourSlotTrays(playerY, true, state.playerItems.length);
 
-        // Dynamic wing labels matching expanded slot ranges
+        // Dynamic wing labels matching expanded slot ranges (perspective-aligned & readable)
         ctx.save();
-        ctx.font = `700 ${lm.rackCompact || isCompactLand ? 8.5 : 9.5}px Inter, sans-serif`;
-        ctx.fillStyle = 'rgba(230, 155, 29, 0.50)';
+        const lblFs = lm.rackCompact || isCompactLand ? 8.5 : 9.5;
+        ctx.font = `800 ${lblFs}px Inter, sans-serif`;
         ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
         {
+          const vpXLbl = W * 0.5;
+          const drawWingLabel = (txt, rawX, topY, isP, maxW) => {
+            const pull = isP ? 0.055 : 0.075;
+            const lx = rawX + (vpXLbl - rawX) * pull;
+            const ly = topY - (isCompactLand ? 8 : 9);
+            const safeMaxW = Math.max(48, (maxW || 110) * 0.94);
+            const tw = Math.min(ctx.measureText(txt).width, safeMaxW - 8);
+            const pw = tw + 10;
+            const ph = lblFs + 5;
+            ctx.fillStyle = 'rgba(8, 12, 13, 0.76)';
+            ctx.beginPath();
+            ctx.roundRect(lx - pw * 0.5, ly - ph * 0.5, pw, ph, 4);
+            ctx.fill();
+            ctx.fillStyle = isP ? 'rgba(251, 191, 36, 0.90)' : 'rgba(217, 179, 108, 0.80)';
+            ctx.fillText(txt, lx, ly + 0.5, safeMaxW - 6);
+          };
           const dtg = getTrayGeometry(dealerY, false, state.dealerItems.length);
           const ptg = getTrayGeometry(playerY, true, state.playerItems.length);
           const dWing = dtg.colsPerWing * 2;
           const pWing = ptg.colsPerWing * 2;
-          ctx.fillText(`ĐỒ DEALER (1–${dWing})`, dtg.leftX + dtg.boxW * 0.5, dtg.topY - 6);
-          ctx.fillText(`ĐỒ DEALER (${dWing + 1}–${dWing * 2})`, dtg.rightX + dtg.boxW * 0.5, dtg.topY - 6);
-          ctx.fillText(`ĐỒ BẠN (1–${pWing})`, ptg.leftX + ptg.boxW * 0.5, ptg.topY - 6);
-          ctx.fillText(`ĐỒ BẠN (${pWing + 1}–${pWing * 2})`, ptg.rightX + ptg.boxW * 0.5, ptg.topY - 6);
+          const isPvpLbl = (typeof pvp !== 'undefined' && pvp.active);
+          const oppTrayRaw = isPvpLbl ? ((pvp.oppName && pvp.oppName.trim()) ? pvp.oppName.trim() : 'ĐỐI THỦ') : 'DEALER';
+          const oppTrayLbl = (oppTrayRaw.length > 9 ? oppTrayRaw.slice(0, 8) + '…' : oppTrayRaw).toUpperCase();
+          drawWingLabel(`${oppTrayLbl} 1–${dWing}`, dtg.leftX + dtg.boxW * 0.5, dtg.topY, false, dtg.boxW);
+          drawWingLabel(`${oppTrayLbl} ${dWing + 1}–${dWing * 2}`, dtg.rightX + dtg.boxW * 0.5, dtg.topY, false, dtg.boxW);
+          drawWingLabel(`BẠN 1–${pWing}`, ptg.leftX + ptg.boxW * 0.5, ptg.topY, true, ptg.boxW);
+          drawWingLabel(`BẠN ${pWing + 1}–${pWing * 2}`, ptg.rightX + ptg.boxW * 0.5, ptg.topY, true, ptg.boxW);
         }
         ctx.restore();
 
@@ -13956,6 +14282,56 @@
         renderUI();
       });
 
+      const FS_ENTER_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>';
+      const FS_EXIT_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>';
+
+      function getFullscreenElement() {
+        return document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement || null;
+      }
+
+      function updateFullscreenBtn() {
+        if (!el.fullscreenBtn) return;
+        const active = !!getFullscreenElement();
+        el.fullscreenBtn.classList.toggle('is-fullscreen', active);
+        el.fullscreenBtn.title = active ? 'Thoát toàn màn hình' : 'Toàn màn hình';
+        el.fullscreenBtn.setAttribute('aria-label', active ? 'Thoát toàn màn hình' : 'Toàn màn hình');
+        el.fullscreenBtn.innerHTML = (active ? FS_EXIT_SVG : FS_ENTER_SVG) + '<span class="btn-txt">' + (active ? 'Thu gọn' : 'Full') + '</span>';
+      }
+
+      async function toggleFullscreen() {
+        const doc = document;
+        const root = doc.documentElement;
+        try {
+          if (!getFullscreenElement()) {
+            const req = root.requestFullscreen || root.webkitRequestFullscreen || root.mozRequestFullScreen || root.msRequestFullscreen;
+            if (!req) {
+              if (typeof addLog === 'function') addLog('Trình duyệt này không hỗ trợ chế độ toàn màn hình.', 'warn');
+              return;
+            }
+            await req.call(root);
+          } else {
+            const exit = doc.exitFullscreen || doc.webkitExitFullscreen || doc.mozCancelFullScreen || doc.msExitFullscreen;
+            if (exit) await exit.call(doc);
+          }
+        } catch (err) {
+          console.warn('Fullscreen toggle failed:', err);
+        } finally {
+          updateFullscreenBtn();
+          setTimeout(() => { try { if (typeof resize === 'function') resize(); } catch (_) {} }, 120);
+        }
+      }
+
+      if (el.fullscreenBtn) {
+        el.fullscreenBtn.addEventListener('click', toggleFullscreen);
+        ['fullscreenchange', 'webkitfullscreenchange', 'mozfullscreenchange', 'MSFullscreenChange'].forEach(ev => {
+          document.addEventListener(ev, () => {
+            updateFullscreenBtn();
+            setTimeout(() => { try { if (typeof resize === 'function') resize(); } catch (_) {} }, 120);
+          });
+        });
+        updateFullscreenBtn();
+      }
+
       function hitTestPlayerItem(clientX, clientY) {
         const r = canvas.getBoundingClientRect();
         const px = clientX - r.left;
@@ -15391,7 +15767,8 @@
           pvpSend({ type: 'hello', name: pvp.myName });
           updatePvpPill();
           if (pvpEls.leaveBtn) pvpEls.leaveBtn.classList.remove('hidden');
-          if (pvpEls.overlay) pvpEls.overlay.classList.add('hidden');
+          hidePvpWaitBoard();
+        if (pvpEls.overlay) pvpEls.overlay.classList.add('hidden');
           if (pvp.role === 'host') {
             setPvpStatus('Đã kết nối! Đang bắt đầu ván đấu...');
             state.mode = 'classic';
@@ -15407,12 +15784,138 @@
         });
       }
 
+      function isOnlineLoggedIn() {
+        return !!(typeof fbState !== 'undefined' && fbState.user);
+      }
+      function requireOnlineAuth(reasonMsg) {
+        if (isOnlineLoggedIn()) return true;
+        window._openPvpAfterLogin = true;
+        if (pvpEls && pvpEls.overlay) pvpEls.overlay.classList.add('hidden');
+        if (typeof fbEls !== 'undefined' && fbEls.overlay) {
+          fbEls.overlay.classList.remove('hidden');
+          if (typeof initFirebaseIfConfigured === 'function') initFirebaseIfConfigured();
+          if (typeof setFbAuthMode === 'function') setFbAuthMode('login');
+          if (typeof setFbStatus === 'function') {
+            setFbStatus(reasonMsg || '🔒 Vui lòng đăng nhập hoặc đăng ký tài khoản để chơi Online!');
+          }
+        }
+        return false;
+      }
+
       if (pvpEls.openBtn) {
-        pvpEls.openBtn.addEventListener('click', () => pvpEls.overlay.classList.remove('hidden'));
+        pvpEls.openBtn.addEventListener('click', () => {
+          if (!requireOnlineAuth('🔒 Bạn cần đăng nhập để vào chế độ Đấu Online!')) return;
+          pvpEls.overlay.classList.remove('hidden');
+        });
       }
       if (pvpEls.closeBtn) {
         pvpEls.closeBtn.addEventListener('click', () => pvpEls.overlay.classList.add('hidden'));
       }
+      const pvpWaitEls = {
+        overlay: document.getElementById('pvpWaitOverlay'),
+        board: document.getElementById('pvpWaitBoard'),
+        mode: document.getElementById('pvpWaitMode'),
+        codeBtn: document.getElementById('pvpWaitCodeBtn'),
+        code: document.getElementById('pvpWaitCode'),
+        status: document.getElementById('pvpWaitStatus'),
+        host: document.getElementById('pvpWaitHost'),
+        opp: document.getElementById('pvpWaitOpp'),
+        leaveBtn: document.getElementById('pvpWaitLeaveBtn')
+      };
+      let _pvpWaitTimers = [];
+      let _pvpWaitMode = 'code';
+
+      function clearPvpWaitTimers() {
+        while (_pvpWaitTimers.length) clearTimeout(_pvpWaitTimers.pop());
+      }
+      function getPvpModeTitle() {
+        const m = (state && state.mode) || 'classic';
+        if (m === 'endless') return 'VÔ TẬN';
+        if (m === 'hard') return 'KHÓ';
+        return 'CỔ ĐIỂN';
+      }
+      function openPvpWaitBoard({ mode = 'code', hostName = '', roomCode = '', statusText = '' } = {}) {
+        if (!pvpWaitEls.overlay) return;
+        clearPvpWaitTimers();
+        _pvpWaitMode = mode;
+        if (pvpWaitEls.board) pvpWaitEls.board.classList.remove('is-matched');
+        if (pvpWaitEls.mode) pvpWaitEls.mode.textContent = `🌐 ĐẤU ONLINE · ${getPvpModeTitle()}`;
+        if (pvpWaitEls.host) pvpWaitEls.host.textContent = hostName || pvp.myName || getLocalPvpNickname() || 'Chủ phòng';
+        if (pvpWaitEls.opp) pvpWaitEls.opp.classList.add('hidden');
+        if (pvpWaitEls.status) {
+          pvpWaitEls.status.className = 'pvp-wait-status';
+          pvpWaitEls.status.textContent = statusText || (mode === 'invite'
+            ? 'Đang chờ bạn bè phản hồi...'
+            : 'Đang chờ một người vào...');
+        }
+        if (pvpWaitEls.codeBtn && pvpWaitEls.code) {
+          if (roomCode) {
+            pvpWaitEls.code.textContent = roomCode;
+            pvpWaitEls.codeBtn.classList.remove('hidden');
+          } else {
+            pvpWaitEls.codeBtn.classList.add('hidden');
+          }
+        }
+        pvpWaitEls.overlay.classList.remove('hidden');
+      }
+      function hidePvpWaitBoard() {
+        clearPvpWaitTimers();
+        if (pvpWaitEls.overlay) pvpWaitEls.overlay.classList.add('hidden');
+      }
+      function runPvpMatchedSequence(guestName, onDone) {
+        clearPvpWaitTimers();
+        if (pvpWaitEls.overlay && pvpWaitEls.overlay.classList.contains('hidden')) {
+          openPvpWaitBoard({
+            mode: _pvpWaitMode,
+            hostName: pvp.role === 'host' ? (pvp.myName || getLocalPvpNickname()) : (pvp.oppName || 'Chủ phòng'),
+            roomCode: pvp.roomCode || ''
+          });
+        }
+        if (pvpWaitEls.board) pvpWaitEls.board.classList.add('is-matched');
+        if (pvpWaitEls.opp && guestName) {
+          pvpWaitEls.opp.textContent = `VS ${guestName}`;
+          pvpWaitEls.opp.classList.remove('hidden');
+        }
+        if (pvpWaitEls.status) {
+          pvpWaitEls.status.className = 'pvp-wait-status matched';
+          pvpWaitEls.status.textContent = 'Ghép thành công!';
+        }
+        _pvpWaitTimers.push(setTimeout(() => {
+          if (pvpWaitEls.status) {
+            pvpWaitEls.status.className = 'pvp-wait-status entering';
+            pvpWaitEls.status.textContent = 'Đang vào phòng...';
+          }
+        }, 1150));
+        _pvpWaitTimers.push(setTimeout(() => {
+          hidePvpWaitBoard();
+          if (typeof onDone === 'function') onDone();
+        }, 2100));
+      }
+      if (pvpWaitEls.leaveBtn) {
+        pvpWaitEls.leaveBtn.addEventListener('click', () => {
+          hidePvpWaitBoard();
+          leavePvpRoomToMenu('Đã rời phòng chờ.');
+        });
+      }
+      if (pvpWaitEls.codeBtn) {
+        pvpWaitEls.codeBtn.addEventListener('click', () => {
+          const c = (pvpWaitEls.code && pvpWaitEls.code.textContent) || pvp.roomCode;
+          if (navigator.clipboard && c && c !== '-----') {
+            navigator.clipboard.writeText(c).then(() => {
+              const oldTxt = pvpWaitEls.status ? pvpWaitEls.status.textContent : '';
+              if (pvpWaitEls.status && !pvpWaitEls.board.classList.contains('is-matched')) {
+                pvpWaitEls.status.textContent = `Đã sao chép mã: ${c}`;
+                setTimeout(() => {
+                  if (pvpWaitEls.status && !pvpWaitEls.board.classList.contains('is-matched')) {
+                    pvpWaitEls.status.textContent = oldTxt;
+                  }
+                }, 1400);
+              }
+            }).catch(() => {});
+          }
+        });
+      }
+
       function showPvpForfeitReason(msg) {
         if (!pvpEls.forfeitBanner) return;
         if (pvpEls.forfeitText) pvpEls.forfeitText.textContent = msg || '⚠️ Đối thủ đã bỏ cuộc';
@@ -15425,6 +15928,7 @@
         pvpEls.forfeitCloseBtn.addEventListener('click', hidePvpForfeitReason);
       }
       function leavePvpRoomToMenu(reasonText, byOpponentForfeit = false) {
+        hidePvpWaitBoard();
         if (!byOpponentForfeit && pvp.active) {
           try { pvpSend({ type: 'opponent_left' }); } catch (_) {}
         }
@@ -15469,6 +15973,7 @@
       }
       if (pvpEls.hostBtn) {
         pvpEls.hostBtn.addEventListener('click', () => {
+          if (!requireOnlineAuth('🔒 Vui lòng đăng nhập để tạo phòng Online!')) return;
           pvpCleanup();
           pvp.role = 'host';
           pvp.roomCode = genPvpCode();
@@ -15493,6 +15998,13 @@
             }).then(() => {
               try { rRef.child('meta/status').onDisconnect().set('closed'); } catch (_) {}
               setPvpStatus(`Phòng ${pvp.roomCode} đã sẵn sàng (xuyên mọi mạng)! Chờ bạn bè vào...`);
+              if (pvpEls.overlay) pvpEls.overlay.classList.add('hidden');
+              openPvpWaitBoard({
+                mode: window._pvpPendingInviteMode ? 'invite' : 'code',
+                hostName: pvp.myName,
+                roomCode: pvp.roomCode
+              });
+              window._pvpPendingInviteMode = false;
 
               const metaRef = rRef.child('meta');
               const onMeta = (snap) => {
@@ -15503,11 +16015,13 @@
                   if (m.guestName) pvp.oppName = String(m.guestName).trim().slice(0, 24);
                   updatePvpPill();
                   if (pvpEls.overlay) pvpEls.overlay.classList.add('hidden');
-                  setPvpStatus('Đã kết nối! Đang bắt đầu ván đấu...');
-                  state.mode = 'classic';
-                  startNewGame({ deferReload: true });
-                  pvpBroadcastSync(true);
-                  setTimeout(() => startPvpRpsMatch(), 120);
+                  setPvpStatus('Ghép thành công! Đang vào phòng...');
+                  runPvpMatchedSequence(pvp.oppName || 'Đối thủ', () => {
+                    state.mode = 'classic';
+                    startNewGame({ deferReload: true });
+                    pvpBroadcastSync(true);
+                    setTimeout(() => startPvpRpsMatch(), 120);
+                  });
                 } else if ((m.status === 'guest_left' || m.status === 'closed') && pvp.active) {
                   const leftName = pvp.oppName || 'Đối thủ';
                   leavePvpRoomToMenu(`⚠️ Đối thủ đã bỏ cuộc (${leftName})`, true);
@@ -15552,6 +16066,13 @@
             pvp.peer = peer;
             peer.on('open', () => {
               setPvpStatus(`Gửi mã ${pvp.roomCode} cho bạn bè và chờ họ vào...`);
+              if (pvpEls.overlay) pvpEls.overlay.classList.add('hidden');
+              openPvpWaitBoard({
+                mode: window._pvpPendingInviteMode ? 'invite' : 'code',
+                hostName: pvp.myName,
+                roomCode: pvp.roomCode
+              });
+              window._pvpPendingInviteMode = false;
             });
             peer.on('connection', (conn) => {
               wirePvpConn(conn);
@@ -15566,6 +16087,7 @@
       }
       if (pvpEls.joinBtn) {
         pvpEls.joinBtn.addEventListener('click', () => {
+          if (!requireOnlineAuth('🔒 Vui lòng đăng nhập để vào phòng Online!')) return;
           const code = (pvpEls.joinInput.value || '').trim().toUpperCase();
           if (code.length < 4) {
             setPvpStatus('Vui lòng nhập mã phòng 5 ký tự.');
@@ -15636,7 +16158,13 @@
               pvp.unsubs.push(() => statusRef.off('value', onStatus));
 
               pvpSend({ type: 'hello', name: pvp.myName });
-              setPvpStatus('Đã kết nối vào phòng!');
+              setPvpStatus('Ghép thành công! Đang vào phòng...');
+              openPvpWaitBoard({
+                mode: 'code',
+                hostName: pvp.oppName || 'Chủ phòng',
+                roomCode: pvp.roomCode
+              });
+              runPvpMatchedSequence(pvp.myName || 'Bạn', () => {});
             }).catch((err) => {
               setPvpStatus('Lỗi Firebase Realtime Database: ' + (err && err.message ? err.message : 'Hãy kiểm tra Rules & databaseURL.'));
             });
@@ -15848,6 +16376,9 @@
           fbEls.profileView.classList.add('hidden');
           if (fbEls.toast) fbEls.toast.classList.add('hidden');
           if (fbEls.openBtn) fbEls.openBtn.textContent = '👤 TÀI KHOẢN & BẠN BÈ (FIREBASE)';
+          if (typeof pvpEls !== 'undefined' && pvpEls.overlay && !pvpEls.overlay.classList.contains('hidden')) {
+            pvpEls.overlay.classList.add('hidden');
+          }
           return;
         }
         try {
@@ -15860,6 +16391,14 @@
           if (fbEls.openBtn) fbEls.openBtn.textContent = `👤 ${profile.displayName} (${profile.friendCode})`;
           setFbStatus('Đã đăng nhập.');
           startFbListeners(user.uid);
+          if (window._openPvpAfterLogin) {
+            window._openPvpAfterLogin = false;
+            if (fbEls.overlay) fbEls.overlay.classList.add('hidden');
+            if (typeof pvpEls !== 'undefined' && pvpEls.overlay) {
+              pvpEls.overlay.classList.remove('hidden');
+              if (typeof setPvpStatus === 'function') setPvpStatus(`Đã đăng nhập: ${profile.displayName}. Sẵn sàng tạo hoặc vào phòng!`);
+            }
+          }
         } catch (err) {
           setFbStatus('Không đọc được hồ sơ: ' + (err.message || err));
         }
@@ -15975,7 +16514,8 @@
 
       async function sendRoomInviteToFriend(toUid, toName) {
         if (!fbState.ready || !fbState.user || !fbState.profile) return;
-        // Auto-create PeerJS room if host doesn't have one yet
+        // Auto-create room if host doesn't have one yet
+        window._pvpPendingInviteMode = true;
         if (!pvp.roomCode || pvp.role !== 'host') {
           if (pvpEls.hostBtn) pvpEls.hostBtn.click();
           await new Promise(r => setTimeout(r, 450));
@@ -15994,6 +16534,13 @@
             createdAt: Date.now()
           });
           setFbStatus(`Đã gửi lời mời phòng ${pvp.roomCode} tới ${toName}!`);
+          if (fbEls.overlay) fbEls.overlay.classList.add('hidden');
+          openPvpWaitBoard({
+            mode: 'invite',
+            hostName: fbState.profile.displayName || pvp.myName || getLocalPvpNickname(),
+            roomCode: pvp.roomCode,
+            statusText: 'Đang chờ bạn bè phản hồi...'
+          });
         } catch (err) {
           setFbStatus('Không gửi được lời mời: ' + (err.message || err));
         }
@@ -16027,11 +16574,11 @@
           try {
             if (fbState.authMode === 'register') {
               const cred = await fbState.auth.createUserWithEmailAndPassword(synthEmail, pass);
-              try { localStorage.setItem('dando_last_user', username); } catch (_) {}
+              try { localStorage.setItem('dando_last_user', name); } catch (_) {}
               await ensureUserDoc(cred.user, name);
             } else {
               await fbState.auth.signInWithEmailAndPassword(synthEmail, pass);
-            try { localStorage.setItem('dando_last_user', username); } catch (_) {}
+            try { localStorage.setItem('dando_last_user', name); } catch (_) {}
             }
           } catch (err) {
             const code = err && err.code ? err.code : '';
