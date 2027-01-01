@@ -3827,7 +3827,30 @@
           };
           const type = map[rawType] || rawType;
           const t = this.ctx.currentTime;
-          if (type === 'glass') {
+          if (type === 'timer') {
+            [0, 0.11, 0.22].forEach((o, idx) => {
+              const osc = this.ctx.createOscillator();
+              const g = this.ctx.createGain();
+              osc.type = 'square';
+              osc.frequency.setValueAtTime(idx === 2 ? 1180 : 880, t + o);
+              g.gain.setValueAtTime(0.08, t + o);
+              g.gain.exponentialRampToValueAtTime(0.001, t + o + 0.08);
+              osc.connect(g); g.connect(this.ctx.destination);
+              osc.start(t + o); osc.stop(t + o + 0.09);
+            });
+          } else if (type === 'glue') {
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(420, t);
+            osc.frequency.exponentialRampToValueAtTime(160, t + 0.22);
+            osc.frequency.exponentialRampToValueAtTime(340, t + 0.34);
+            osc.frequency.exponentialRampToValueAtTime(120, t + 0.50);
+            g.gain.setValueAtTime(0.14, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.54);
+            osc.connect(g); g.connect(this.ctx.destination);
+            osc.start(t); osc.stop(t + 0.56);
+          } else if (type === 'glass') {
             const osc = this.ctx.createOscillator();
             const g = this.ctx.createGain();
             osc.type = 'sine';
@@ -3918,9 +3941,11 @@
         dice:       { id: 'dice',       emoji: '🎲', name: 'Xúc Xắc',   desc: 'Chẵn: hồi máu (6 = +2) · Lẻ: đối thủ +1 đồ.' },
         smoke:      { id: 'smoke',      emoji: '📟', name: 'I.D.M',     desc: 'Item disabling machine — vô hiệu hóa 1 vật phẩm của đối phương đến lần nạp đạn tiếp theo.' },
         wrench:     { id: 'wrench',     emoji: '🔧', name: 'Cờ Lê',     desc: 'Đảo vị trí viên đầu và viên cuối.' },
-        radar:      { id: 'radar',      emoji: '📡', name: 'R.B.C',     desc: 'Remaining bullet counter — hiện số đạn Đỏ / Xanh còn lại.' }
+        radar:      { id: 'radar',      emoji: '📡', name: 'R.B.C',     desc: 'Remaining bullet counter — hiện số đạn Đỏ / Xanh còn lại.' },
+        timer:      { id: 'timer',      emoji: '⏱️', name: 'T.P.M',     desc: 'Turn Pressure Machine — giới hạn đối thủ còn 8 giây và tối đa 1 vật phẩm ở lượt kế.' },
+        glue:       { id: 'glue',       emoji: '🧪', name: 'Keo Nòng Đạn', desc: 'Khóa cứng viên đạn hiện tại — chặn Bia, Đảo Cực, Cờ Lê và M.X.T.Đ cho đến khi bắn.' }
       };
-      const ITEM_POOL = ['glass', 'saw', 'beer', 'cuffs', 'cig', 'inverter', 'burner', 'adrenaline', 'meds', 'vest', 'magnet', 'coin', 'dice', 'smoke', 'wrench', 'radar'];
+      const ITEM_POOL = ['glass', 'saw', 'beer', 'cuffs', 'cig', 'inverter', 'burner', 'adrenaline', 'meds', 'vest', 'magnet', 'coin', 'dice', 'smoke', 'wrench', 'radar', 'timer', 'glue'];
 
       // --- Helper for Roman numerals (tiers I..VI) ---
       const ROMAN_TIER = ['', '', ' II', ' III', ' IV', ' V', ' VI'];
@@ -3954,9 +3979,13 @@
         (t) => { const p = Math.min(0.85, 0.20 + (t - 1) * 0.10); return ['empty',  'Cắt Xén',        `Mỗi lần nạp đạn có ${pctTxt(p)} bạn nhận ít hơn 1 vật phẩm.`,      { playerDropPenaltyPct: p }]; },
         (t) => { const p = Math.min(0.85, 0.15 + (t - 1) * 0.10); return ['bag',    'Rách Túi',       `Mỗi khi dùng Cờ Lê / Bia có thêm phạt túi — giảm ${Math.min(4, Math.ceil(t / 2))} ô chứa đồ.`, { playerBagPenalty: Math.min(4, Math.ceil(t / 2)) }]; },
         (t) => { const p = Math.min(0.85, 0.15 + (t - 1) * 0.10); return ['dagger', 'Oán Hận Đồ',     `Bắn trúng Dealer có ${pctTxt(p)} hắn nhận thêm 1 vật phẩm.`,       { dealerRevengeItem: p }]; },
-        (t) => { const p = Math.min(0.85, 0.15 + (t - 1) * 0.10); return ['bolt',   'I.D.M Lỗi',      `Máy I.D.M có ${pctTxt(p)} hack thất bại, không khóa được đồ.`,    { idmFailPct: p }]; }
+        (t) => { const p = Math.min(0.85, 0.15 + (t - 1) * 0.10); return ['bolt',   'I.D.M Lỗi',      `Máy I.D.M có ${pctTxt(p)} hack thất bại, không khóa được đồ.`,    { idmFailPct: p }]; },
+        (t) => { const p = Math.min(0.85, 0.15 + (t - 1) * 0.10); return ['clock',  'T.P.M Nhiễu',    `Máy T.P.M có ${pctTxt(p)} chập mạch, không gắn được áp lực.`,     { tpmFailPct: p }]; },
+        (t) => { const p = Math.min(0.85, 0.15 + (t - 1) * 0.10); return ['drop',   'Keo Loãng',      `Keo Nòng Đạn có ${pctTxt(p)} trượt, không khóa được viên đạn.`,   { glueFailPct: p }]; },
+        (t) => { const p = Math.min(0.85, 0.15 + (t - 1) * 0.10); return ['clock',  'Nhịp Đè Nặng',   `Đầu lượt có ${pctTxt(p)} tự bị ép đếm ngược 15 giây.`,             { turnTimer15: true }]; },
+        (t) => { const s = Math.min(3, Math.ceil(t / 2));         return ['bolt',   'Kim Giật Lùi',   `Khi dính T.P.M bị trừ thêm −${s} giây suy nghĩ.`,                  { tpmExtraPenaltySec: s }]; }
       ];
-      for (let i = 0; i < 150; i++) {
+      for (let i = 0; i < 180; i++) {
         const tier = Math.floor(i / ITEM_CURSE_TEMPLATES.length) + 1;
         const [icon, name, desc, fx] = ITEM_CURSE_TEMPLATES[i % ITEM_CURSE_TEMPLATES.length](tier);
         CURSES.push({
@@ -4003,9 +4032,14 @@
         (t) => { const p = Math.min(0.85, 0.20 + (t - 1) * 0.12);  return ['M.X.T.Đ Tinh Chỉnh', `M.X.T.Đ có ${pctTxt(p)} đưa Đạn Giả lên đầu nòng.`,                  { magnetSmart: p }]; },
         (t) => { const p = Math.min(0.85, 0.20 + (t - 1) * 0.12);  return ['Đánh Cắp',       `Đầu mỗi hiệp có ${pctTxt(p)} tự trộm ngẫu nhiên 1 đồ Dealer.`,           { startStealPct: p }]; },
         (t) => { const s = 2 + t * 2;                              return ['Đồng Hồ Chậm',   `Thời gian chọn vật phẩm bằng Adrenaline tăng thêm +${s} giây.`,          { adrTimeBonus: s }]; },
-        (t) => ['Hack Kép',         'Máy I.D.M vô hiệu hóa tối đa 2 vật phẩm mỗi lần dùng.',                  { idmDouble: true }]
+        (t) => ['Hack Kép',         'Máy I.D.M vô hiệu hóa tối đa 2 vật phẩm mỗi lần dùng.',                  { idmDouble: true }],
+        (t) => ['Kho T.P.M',        'Bắt đầu mỗi hiệp với sẵn 1 máy T.P.M.',                                  { startItem: 'timer' }],
+        (t) => ['Kho Keo Nòng',     'Bắt đầu mỗi hiệp với sẵn 1 lọ Keo Nòng Đạn.',                            { startItem: 'glue' }],
+        (t) => { const s = 2 + t;                                  return ['Đồng Hồ Bền',     `Khi dính T.P.M được cộng thêm +${s} giây suy nghĩ.`,                   { tpmResistSec: s }]; },
+        (t) => { const s = Math.min(3, Math.ceil(t / 2));          return ['Siêu Áp Lực',     `Máy T.P.M bạn đặt lên đối thủ rút ngắn thêm −${s} giây.`,              { tpmBonusCut: s }]; },
+        (t) => { const p = Math.min(0.65, 0.18 + (t - 1) * 0.10);  return ['Keo Siêu Bám',    `Keo Nòng Đạn có ${pctTxt(p)} giữ dính sang cả viên đạn kế tiếp.`,      { glueKeepPct: p }]; }
       ];
-      for (let i = 0; i < 150; i++) {
+      for (let i = 0; i < 180; i++) {
         const tier = Math.floor(i / ITEM_BUFF_TEMPLATES.length) + 1;
         const [name, desc, fx] = ITEM_BUFF_TEMPLATES[i % ITEM_BUFF_TEMPLATES.length](tier);
         BUFFS.push({
@@ -4073,9 +4107,13 @@
         (t) => {                                                  return ['Tay Cứng',        `Giới hạn chỉ dùng tối đa 2 vật phẩm mỗi lượt.`,                             { maxItemsTurn2: true }]; },
         (t) => {                                                  return ['Khóa Còng Ngắn',  `Còng Tay chỉ dùng được khi hộp đạn còn từ 2 viên trở lên.`,                 { cuffMin2: true }]; },
         (t) => {                                                  return ['Cắt Sóng Di Động',`Điện Thoại chỉ soi được khi hộp đạn còn từ 3 viên trở lên.`,                { phoneMin3: true }]; },
-        (t) => { const p = Math.min(0.85, 0.25 + (t - 1) * 0.10); return ['Nhiễu I.D.M',    `Mọi máy I.D.M (cả hai bên) có ${pctTxt(p)} hack thất bại.`,                { idmFailPct: p, bothIdmFail: p }]; }
+        (t) => { const p = Math.min(0.85, 0.25 + (t - 1) * 0.10); return ['Nhiễu I.D.M',    `Mọi máy I.D.M (cả hai bên) có ${pctTxt(p)} hack thất bại.`,                { idmFailPct: p, bothIdmFail: p }]; },
+        (t) => { const p = Math.min(0.85, 0.25 + (t - 1) * 0.10); return ['T.P.M Hỏng Cả Bàn',`Mọi máy T.P.M (cả hai bên) có ${pctTxt(p)} chập mạch vô tác dụng.`,      { tpmFailPct: p, bothTpmFail: p }]; },
+        (t) => { const p = Math.min(0.85, 0.25 + (t - 1) * 0.10); return ['Keo Bay Hơi',    `Mọi lọ Keo Nòng Đạn (cả hai bên) có ${pctTxt(p)} tự tan chảy.`,          { glueFailPct: p, bothGlueFail: p }]; },
+        (t) => { const p = Math.min(0.75, 0.20 + (t - 1) * 0.10); return ['Khóa Nòng Cổ',   `Mỗi lần nạp đạn có ${pctTxt(p)} viên đầu tự động bị dính keo.`,            { glueStartChance: p }]; },
+        (t) => {                                                  return ['Áp Lực Tuyệt Đối',`Cả hai bên luôn bị giới hạn thời gian lượt là 15 giây.`,                 { turnTimer15: true }]; }
       ];
-      for (let i = 0; i < 150; i++) {
+      for (let i = 0; i < 180; i++) {
         const tier = Math.floor(i / ITEM_GC_TEMPLATES.length) + 1;
         const [name, desc, cfx] = ITEM_GC_TEMPLATES[i % ITEM_GC_TEMPLATES.length](tier);
         GREATEST_CURSES.push({
@@ -4198,6 +4236,13 @@
         spentHistory: [], // array of original shell colors ('live' | 'blank')
         topShellInverted: false, // toggled by inverter so spentHistory logs original shell color
         sawed: false,
+        chamberGlued: false,
+        playerTpm: false,
+        dealerTpm: false,
+        playerTpmSec: 8,
+        dealerTpmSec: 8,
+        playerTpmEnd: 0,
+        dealerTpmEnd: 0,
         dealerCuffed: false,
         playerCuffed: false,
         dealerCuffReadyToBreak: false,
@@ -4879,10 +4924,17 @@
 
       function startTurnTimerIfNeeded() {
         stopTurnTimer();
-        if ((!hasCurse('dim_eyes') && !hasCurseFx('turnTimer15') && !hasCurseFx('turnTimer18')) || state.phase !== 'player' || state.busy) return;
-        const baseT = (hasCurse('dim_eyes') || hasCurseFx('turnTimer15')) ? 15 : 18;
-        state.turnTimer = Math.max(8, baseT + sumBuffFx('turnTimerBonus'));
-        el.turnTimerBadge.textContent = `⏱ ${state.turnTimer}s`;
+        const hasTpm = !!state.playerTpm;
+        if ((!hasTpm && !hasCurse('dim_eyes') && !hasCurseFx('turnTimer15') && !hasCurseFx('turnTimer18')) || state.phase !== 'player' || state.busy) return;
+        const baseT = hasTpm
+          ? Math.max(5, (state.playerTpmSec || 8) + sumBuffFx('tpmResistSec') - sumCurseFx('tpmExtraPenaltySec'))
+          : ((hasCurse('dim_eyes') || hasCurseFx('turnTimer15')) ? 15 : 18);
+        state.turnTimer = Math.max(5, hasTpm ? baseT : (baseT + sumBuffFx('turnTimerBonus')));
+        if (hasTpm) {
+          state.playerTpmEnd = Date.now() + state.turnTimer * 1000;
+          if (typeof pvp !== 'undefined' && pvp.active && pvp.role === 'host') pvpBroadcastSync(true);
+        }
+        el.turnTimerBadge.textContent = `${hasTpm ? '⏱ T.P.M ' : '⏱ '}${state.turnTimer}s`;
         el.turnTimerBadge.classList.remove('hidden');
         state.turnTimerInterval = setInterval(() => {
           if (state.phase !== 'player' || state.busy) {
@@ -4896,8 +4948,14 @@
           el.turnTimerBadge.textContent = `⏱ ${Math.max(0, state.turnTimer)}s`;
           if (state.turnTimer <= 0) {
             stopTurnTimer();
-            setNarration('Hết giờ! Ánh Nhìn buộc bạn phải Tự Bắn...');
-            fireShot('player', 'player');
+            const wasTpm = !!state.playerTpm;
+            state.playerTpm = false;
+            setNarration(wasTpm ? '⏱ Hết giờ T.P.M! Buộc phải Tự Bắn...' : 'Hết giờ! Ánh Nhìn buộc bạn phải Tự Bắn...');
+            if (typeof pvp !== 'undefined' && pvp.active && pvp.role === 'guest') {
+              pvpSend({ type: 'pvp_action', action: 'fire', target: 'self' });
+            } else {
+              fireShot('player', 'player');
+            }
           }
         }, 1000);
       }
@@ -5318,6 +5376,8 @@
         // Active buffs & hint
         const buffs = [];
         if (state.sawed) buffs.push('🪚 NÒNG CƯA (×2)');
+        if (state.chamberGlued) buffs.push('🧪 NÒNG DÍNH KEO');
+        if (state.playerTpm) buffs.push(`⏱ T.P.M (${state.playerTpmSec || 8}s · 1 ĐỒ)`);
         if (state.playerVest) buffs.push('🦺 GIÁP');
         if (state.dealerCuffed) buffs.push(`⛓️ ${oppChipName} BỊ CÒNG`);
         if (state.playerCuffed) buffs.push(`⛓️ ${myChipName} BỊ CÒNG`);
@@ -5478,6 +5538,11 @@
         clearTimers();
         state.round = roundNum;
         state.sawed = false;
+        state.chamberGlued = false;
+        state.playerTpm = false;
+        state.dealerTpm = false;
+        state.playerTpmSec = 8;
+        state.dealerTpmSec = 8;
         const srKeepPlayerCuff = roundNum > 1 && state.playerCuffed && !state.playerCuffReadyToBreak;
         const srKeepDealerCuff = roundNum > 1 && state.dealerCuffed && !state.dealerCuffReadyToBreak;
         if (!srKeepDealerCuff) {
@@ -5614,6 +5679,11 @@
         state.phase = 'loading';
         state.busy = true;
         state.sawed = false;
+        state.chamberGlued = false;
+        state.playerTpm = false;
+        state.dealerTpm = false;
+        state.playerTpmSec = 8;
+        state.dealerTpmSec = 8;
         state.playerPeeked = null;
         state.dealerKnownNext = null;
         state.radarActive = false;
@@ -5785,6 +5855,11 @@
           // Keep item-disable effects active across revival (only cleared on reload / new round)
           state.playerPeeked = null;
           state.sawed = false;
+        state.chamberGlued = false;
+        state.playerTpm = false;
+        state.dealerTpm = false;
+        state.playerTpmSec = 8;
+        state.dealerTpmSec = 8;
           state.radarActive = false;
         state.dealerRadarActive = false;
           state.smokeJammed = false;
@@ -6178,6 +6253,12 @@
           let dmgReducedByLead = false;
           const keepSaw = wasSawed && shooter === 'player' && hasBuffFx('keepSawPct') && Math.random() < Math.min(0.85, sumBuffFx('keepSawPct'));
           state.sawed = keepSaw;
+          if (state.chamberGlued) {
+            state.chamberGlued = false;
+            if (typeof pvp !== 'undefined' && pvp.active && pvp.role === 'host') pvpBroadcastSync(true);
+          }
+          if (shooter === 'player' && state.playerTpm) { state.playerTpm = false; state.playerTpmEnd = 0; }
+          if (shooter === 'dealer' && state.dealerTpm) { state.dealerTpm = false; state.dealerTpmEnd = 0; state._dealerTpmItemsUsed = 0; }
           if (shell === 'live') {
             dmg += sumCurseFx('allLivePlusDmg');
             if (hasCurseFx('allCritPct') && Math.random() < Math.min(0.9, sumCurseFx('allCritPct'))) dmg++;
@@ -6846,6 +6927,54 @@
           } else {
             say('Chỉ còn 1 viên trong nòng — không có viên cuối để đổi.');
           }
+        } else if (itemId === 'timer') {
+          const failP = Math.max(sumCurseFx('tpmFailPct'), sumCurseFx('bothTpmFail'));
+          const failed = failP > 0 && Math.random() < Math.min(0.85, failP);
+          const sec = Math.max(5, 8 - sumBuffFx('tpmBonusCut'));
+          state.busy = true;
+          triggerItemAnim('timer', 'player', { targetSec: sec, failed, dur: 2.35 });
+          say(failed ? 'Máy T.P.M đang khởi động...' : `Đang gắn máy T.P.M (${sec}s · tối đa 1 đồ) sang phía đối thủ...`);
+          renderUI();
+          later(() => {
+            if (failed) {
+              showPeekToast('T.P.M CHẬP MẠCH!', 'blank', 1500);
+              say('Máy T.P.M bị nhiễu — không gắn được áp lực lên đối thủ.');
+            } else {
+              state.dealerTpm = true;
+              state.dealerTpmSec = sec;
+              showPeekToast(`T.P.M GẮN: ${sec}s · 1 ĐỒ`, 'live', 1700);
+              say(`Đã gắn T.P.M! Lượt kế đối thủ chỉ còn ${sec} giây và tối đa 1 vật phẩm.`);
+              if (typeof pvp !== 'undefined' && pvp.active && pvp.role === 'host') pvpBroadcastSync(true);
+            }
+          }, 1500);
+          later(() => {
+            state.busy = false;
+            renderUI();
+            if (typeof pvp !== 'undefined' && pvp.active && pvp.role === 'host') pvpBroadcastSync(true);
+          }, 2350);
+        } else if (itemId === 'glue') {
+          const failP = Math.max(sumCurseFx('glueFailPct'), sumCurseFx('bothGlueFail'));
+          const failed = failP > 0 && Math.random() < Math.min(0.85, failP);
+          state.busy = true;
+          triggerItemAnim('glue', 'player', { failed, dur: 3.1 });
+          say('Đang đổ Keo Nòng Đạn lên khoang đạn...');
+          renderUI();
+          later(() => {
+            if (failed) {
+              showPeekToast('KEO BỊ TRƯỢT!', 'blank', 1500);
+              say('Keo loãng quá — không khóa được viên đạn trong nòng!');
+            } else {
+              state.chamberGlued = true;
+              showPeekToast('NÒNG ĐÃ DÍNH KEO!', 'live', 1800);
+              say('Viên đạn hiện tại đã bị khóa cứng — cấm Bia, Đảo Cực, Cờ Lê & M.X.T.Đ!');
+              if (typeof pvp !== 'undefined' && pvp.active && pvp.role === 'host') pvpBroadcastSync(true);
+            }
+          }, 2050);
+          later(() => {
+            state.busy = false;
+            renderUI();
+            if (typeof pvp !== 'undefined' && pvp.active && pvp.role === 'host') pvpBroadcastSync(true);
+          }, 3100);
         } else if (itemId === 'radar') {
           const jamP = sumCurseFx('radarNoise');
           const r = remainingCounts();
@@ -7033,6 +7162,7 @@
       // --- Dealer Smart AI (Single-player only; PvP Guest uses useGuestPvpItem) ---
       function useDealerItem(itemId, customLine) {
         if (typeof pvp !== 'undefined' && pvp.active) return useGuestPvpItem(itemId, -1);
+        if (state.dealerTpm) state._dealerTpmItemsUsed = (state._dealerTpmItemsUsed || 0) + 1;
         if (isItemDisabledFor('dealer', itemId)) return false;
         const idx = state.dealerItems.indexOf(itemId);
         if (idx === -1) return false;
@@ -7146,8 +7276,8 @@
           state.coinSelfCuffed = false;
           setNarration('Dealer tung Đồng Xu — ' + applyCoinBuff(isHeads ? 'dealer' : 'player', isHeads));
           if (state.coinSelfCuffed) {
-            state.coinSelfCuffed = false;
             if (typeof pvp !== 'undefined' && pvp.active) {
+              state.coinSelfCuffed = false;
               stopTurnTimer();
               state.busy = true;
               renderUI();
@@ -7253,6 +7383,36 @@
               setNarration('Dealer dùng Cờ Lê đảo vị trí viên đầu nòng và viên cuối hộp đạn!');
             }
           }
+        } else if (itemId === 'timer') {
+          const failP = sumCurseFx('bothTpmFail');
+          const failed = failP > 0 && Math.random() < Math.min(0.85, failP);
+          const sec = 8;
+          triggerItemAnim('timer', 'dealer', { targetSec: sec, failed, dur: 2.35 });
+          setNarration('Dealer đang kích hoạt máy T.P.M...');
+          later(() => {
+            if (failed) {
+              setNarration('Máy T.P.M của Dealer bị chập mạch!');
+            } else {
+              state.playerTpm = true;
+              state.playerTpmSec = sec;
+              setNarration(`Dealer gắn T.P.M! Lượt kế bạn chỉ có ${sec} giây và tối đa 1 đồ.`);
+              if (typeof pvp !== 'undefined' && pvp.active && pvp.role === 'host') pvpBroadcastSync(true);
+            }
+          }, 1500);
+        } else if (itemId === 'glue') {
+          const failP = sumCurseFx('bothGlueFail');
+          const failed = failP > 0 && Math.random() < Math.min(0.85, failP);
+          triggerItemAnim('glue', 'dealer', { failed, dur: 3.1 });
+          setNarration('Dealer đang đổ Keo Nòng Đạn lên súng...');
+          later(() => {
+            if (failed) {
+              setNarration('Keo Nòng Đạn của Dealer bị trượt!');
+            } else {
+              state.chamberGlued = true;
+              setNarration('Nòng súng đã dính keo — cấm Bia, Đảo Cực, Cờ Lê & M.X.T.Đ đến khi bắn!');
+              if (typeof pvp !== 'undefined' && pvp.active && pvp.role === 'host') pvpBroadcastSync(true);
+            }
+          }, 2050);
         } else if (itemId === 'radar') {
           const r = remainingCounts();
           triggerItemAnim('radar', 'dealer', { live: r.live, blank: r.blank, jammed: false, dur: 5.85 });
@@ -7317,6 +7477,11 @@
 
       function dealerThink() {
         if (state.phase !== 'dealer') return;
+        if (state.dealerTpm && !state.dealerTpmEnd) {
+          state.dealerTpmEnd = Date.now() + (state.dealerTpmSec || 8) * 1000;
+          state._dealerTpmItemsUsed = 0;
+          if (typeof pvp !== 'undefined' && pvp.active && pvp.role === 'host') pvpBroadcastSync(true);
+        }
         if (typeof pvp !== 'undefined' && pvp.active) {
           state.busy = false;
           setNarration('Đang chờ lượt của bạn bè...');
@@ -7325,6 +7490,14 @@
         }
         if (state.chamber.length === 0) {
           loadMagazine(false);
+          return;
+        }
+        if (state.dealerTpm && state.dealerTpmEnd && Date.now() >= state.dealerTpmEnd) {
+          state.dealerTpm = false;
+          state.dealerTpmEnd = 0;
+          state._dealerTpmItemsUsed = 0;
+          setNarration('⏱ Hết giờ T.P.M! Dealer buộc phải bắn ngay!');
+          fireShot('dealer', Math.random() < 0.5 ? 'player' : 'dealer');
           return;
         }
 
@@ -7348,8 +7521,10 @@
                     : state.dealerKnownNext === 'blank' ? 0
                     : rem.live / total;
 
+        // Enforce T.P.M 1-item cap for Dealer: once 1 item used, skip directly to firing!
+        const _dealerTpmBlocked = !!state.dealerTpm && (state._dealerTpmItemsUsed || 0) >= 1;
         // 0. Equip vest if unprotected
-        if (!state.dealerVest && !isItemDisabledFor('dealer', 'vest') && state.dealerItems.includes('vest') && Math.random() < aiCfg.vest) {
+        if (!_dealerTpmBlocked && !state.dealerVest && !isItemDisabledFor('dealer', 'vest') && state.dealerItems.includes('vest') && Math.random() < aiCfg.vest) {
           useDealerItem('vest');
           later(dealerThink, 4050);
           return;
@@ -7393,6 +7568,16 @@
 
         // 6. Saw off when guaranteed live, confident live, or threatening lethal (Hard/Original)
         const shouldSaw = (pLive === 1 || pLive >= aiCfg.sawMin || (aiCfg.sawLowHp && pLive >= 0.5 && state.playerHp <= 2)) && Math.random() < aiCfg.sawP;
+        if (!state.playerTpm && state.playerItems.length >= 2 && !isItemDisabledFor('dealer', 'timer') && state.dealerItems.includes('timer')) {
+          useDealerItem('timer');
+          later(dealerThink, 2650);
+          return;
+        }
+        if (!state.chamberGlued && state.dealerKnownNext === 'live' && !isItemDisabledFor('dealer', 'glue') && state.dealerItems.includes('glue')) {
+          useDealerItem('glue');
+          later(dealerThink, 3400);
+          return;
+        }
         if (!state.sawed && shouldSaw && !isItemDisabledFor('dealer', 'saw') && state.dealerItems.includes('saw')) {
           useDealerItem('saw');
           later(dealerThink, 4050);
@@ -7434,6 +7619,8 @@
               if (id === 'beer' && (state.dealerKnownNext === 'blank' || (pLive > 0.25 && pLive < 0.7))) return 74;
               if (id === 'vest') return 70;
               if (id === 'coin') return 62;
+              if (id === 'timer' && !state.playerTpm && state.playerItems.length >= 2) return 76;
+              if (id === 'glue' && !state.chamberGlued && state.dealerKnownNext === 'live') return 82;
               if (id === 'burner' || id === 'radar') return 58;
               if (id === 'dice') return 52;
               if (id === 'inverter') return 48;
@@ -7502,6 +7689,7 @@
           useDealerItem('coin');
           if (state.coinSelfCuffed) {
             state.coinSelfCuffed = false;
+            addFloatingText('MẤT LƯỢT!', W * 0.5, H * 0.30, '#e69b1d');
             later(() => {
               state.phase = 'player';
               state.busy = false;
@@ -7923,7 +8111,8 @@
       function isPlayerItemDisabled(itemId) {
         const canAct = state.phase === 'player' && !state.busy && state.chamber.length > 0;
         if (!canAct) return true;
-        const turnCap = (hasCurse('quick_trigger') || hasCurseFx('maxItemsTurn2')) ? (2 + sumBuffFx('extraTurnItems')) : (hasCurseFx('maxItemsTurn3') ? (3 + sumBuffFx('extraTurnItems')) : 99);
+        let turnCap = (hasCurse('quick_trigger') || hasCurseFx('maxItemsTurn2')) ? (2 + sumBuffFx('extraTurnItems')) : (hasCurseFx('maxItemsTurn3') ? (3 + sumBuffFx('extraTurnItems')) : 99);
+        if (state.playerTpm) turnCap = Math.min(turnCap, 1);
         if (state.itemsUsedThisTurn >= turnCap) return true;
         if (isItemDisabledFor('player', itemId)) return true;
         if (itemId === 'saw' && state.sawed) return true;
@@ -7935,6 +8124,9 @@
           const stealable = state.dealerItems.filter(id => id && id !== 'adrenaline' && !isItemDisabledFor('player', id));
           if (stealable.length === 0) return true;
         }
+        if (state.chamberGlued && (itemId === 'beer' || itemId === 'inverter' || itemId === 'wrench' || itemId === 'magnet')) return true;
+        if (itemId === 'timer' && state.dealerTpm) return true;
+        if (itemId === 'glue' && state.chamberGlued) return true;
         if (itemId === 'cig' && (state.playerHp >= state.playerMaxHp || state.playerLocked || (hasCurseFx('noCigLastShell') && state.chamber.length === 1))) return true;
         return false;
       }
@@ -8208,6 +8400,35 @@
           ctx.beginPath(); ctx.arc(-14, -1, 6, 0.7, Math.PI * 2 - 0.7); ctx.fill();
           ctx.beginPath(); ctx.arc(13, -1, 5.5, -Math.PI + 0.7, Math.PI - 0.7); ctx.fill();
           ctx.restore();
+        } else if (itemId === 'timer') {
+          drop(0, 11, 16, 5);
+          ctx.fillStyle = '#334155'; ctx.beginPath(); ctx.roundRect(-14, -10, 28, 21, 4); ctx.fill();
+          ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.4; ctx.stroke();
+          ctx.fillStyle = '#b45309'; ctx.fillRect(8, -17, 3.2, 8);
+          ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(9.6, -17.5, 2.2, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#1f0708'; ctx.beginPath(); ctx.roundRect(-10.5, -6.5, 21, 11, 2); ctx.fill();
+          ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 1; ctx.stroke();
+          ctx.fillStyle = Math.sin(t * 7) > -0.2 ? '#ff6b57' : '#991b1b';
+          ctx.font = '800 8.5px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('08', 0, -0.5);
+          ctx.fillStyle = Math.sin(t * 10) > 0 ? '#fbbf24' : '#451a03';
+          ctx.beginPath(); ctx.arc(-6, 7.5, 2, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#64748b'; ctx.fillRect(0, 6.2, 9, 2.6);
+        } else if (itemId === 'glue') {
+          drop(0, 12, 14, 4.5);
+          ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.roundRect(-5, -16, 10, 5, 2); ctx.fill();
+          ctx.fillStyle = 'rgba(226, 232, 240, 0.35)'; ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.2;
+          ctx.fillRect(-3.8, -11, 7.6, 8);
+          ctx.beginPath(); ctx.arc(0, 3, 10.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#22c55e';
+          ctx.beginPath(); ctx.arc(0, 3.8, 8.6, 0.15, Math.PI - 0.15); ctx.closePath(); ctx.fill();
+          const by1 = 1 + Math.sin(t * 4) * 2.5;
+          const by2 = 5 - Math.cos(t * 3.2) * 2;
+          ctx.fillStyle = '#bbf7d0';
+          ctx.beginPath(); ctx.arc(-3, by1, 1.7, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(3.5, by2, 1.3, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.arc(-2, 1, 7.2, Math.PI * 1.15, Math.PI * 1.55); ctx.stroke();
         } else if (itemId === 'radar') {
           drop(0, 11, 17, 5);
           // Military olive casing
@@ -9389,6 +9610,22 @@
         ctx.roundRect(-13.5, 90, 27, 7, 3);
         ctx.fill();
 
+        // Hardened neon-green Keo Nòng Đạn seal around shotgun chamber
+        if (state.chamberGlued) {
+          ctx.save();
+          const glueGlow = ctx.createRadialGradient(0, 4, 4, 0, 4, 24);
+          glueGlow.addColorStop(0, 'rgba(74, 222, 128, 0.85)');
+          glueGlow.addColorStop(0.6, 'rgba(34, 197, 94, 0.55)');
+          glueGlow.addColorStop(1, 'rgba(22, 163, 74, 0)');
+          ctx.fillStyle = glueGlow;
+          ctx.beginPath(); ctx.ellipse(0, 6, 22, 26, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = 'rgba(34, 197, 94, 0.72)';
+          ctx.strokeStyle = '#bbf7d0';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.roundRect(-14.5, -6, 29, 24, 9); ctx.fill(); ctx.stroke();
+          ctx.restore();
+        }
+
         // Sawed-off jagged heated cut glow OR Brass bead front sight
         if (state.sawed) {
           ctx.strokeStyle = '#fbbf24';
@@ -9838,6 +10075,199 @@
         if (poseCfg.thumbCross) drawThumb(true);
 
         ctx.restore();
+      }
+
+      function drawTpmRoboBoard(dt) {
+        const step = Math.min(0.05, dt || 0.016);
+        fx.tpmDealerSlide = fx.tpmDealerSlide || 0;
+        fx.tpmPlayerSlide = fx.tpmPlayerSlide || 0;
+        const wantDealer = !!state.dealerTpm;
+        const wantPlayer = !!state.playerTpm;
+        fx.tpmDealerSlide += ((wantDealer ? 1 : 0) - fx.tpmDealerSlide) * Math.min(1, step * 7.5);
+        fx.tpmPlayerSlide += ((wantPlayer ? 1 : 0) - fx.tpmPlayerSlide) * Math.min(1, step * 7.5);
+        if (fx.tpmDealerSlide < 0.015 && fx.tpmPlayerSlide < 0.015) return;
+
+        const tb = getTableBounds();
+        const lm = getLayoutMetrics();
+        const isCompactLand = !lm.isPortrait && H < 500;
+        const pvpOn = (typeof pvp !== 'undefined' && pvp.active);
+        const oppLabel = pvpOn
+          ? ((pvp.oppName && pvp.oppName.trim()) ? pvp.oppName.trim().toUpperCase() : (pvp.role === 'host' ? 'KHÁCH' : 'CHỦ PHÒNG'))
+          : 'DEALER';
+        const myLabel = pvpOn
+          ? ((pvp.myName && pvp.myName.trim()) ? pvp.myName.trim().toUpperCase() : (pvp.role === 'host' ? 'CHỦ PHÒNG' : 'KHÁCH'))
+          : 'BẠN';
+
+        const drawOneBoard = (slideP, centerY, titleText, secFallback, endMs, isDangerPulse, isPlayerSide = false) => {
+          if (slideP < 0.015) return;
+          const ease = 1 - Math.pow(1 - slideP, 3);
+          // For opponent side: cover their tray cleanly as requested.
+          // For YOUR side: keep all 8 of your item slots completely unobstructed & tappable!
+          let bw, bh, targetX, cy;
+          if (!isPlayerSide) {
+            bw = Math.min(tb.refW * 0.92, W * 0.88);
+            bh = isCompactLand ? 58 : (lm.isPortrait ? 72 : 82);
+            targetX = W * 0.5;
+            cy = centerY;
+          } else if (!lm.isPortrait && (W - tb.fRT) > 130) {
+            bw = Math.min(200, Math.max(132, (W - tb.fRT) * 0.84));
+            bh = isCompactLand ? 52 : 64;
+            targetX = Math.min(W - bw * 0.5 - 10, tb.fRT + (W - tb.fRT) * 0.5);
+            cy = isCompactLand ? H * 0.62 : H * 0.68;
+          } else {
+            // Portrait phone: slim strip neatly in the gap between Dealer & Player trays
+            bw = Math.min(tb.refW * 0.86, W * 0.88);
+            bh = 42;
+            targetX = W * 0.5;
+            cy = H * 0.602;
+          }
+          const offX = W + bw * 0.72;
+          const cx = offX + (targetX - offX) * ease;
+
+          // Compute live remaining seconds
+          let remain = secFallback || 8;
+          if (endMs && endMs > 0) {
+            remain = Math.max(0, Math.ceil((endMs - Date.now()) / 1000));
+          }
+          const frac = Math.max(0, Math.min(1, remain / Math.max(1, secFallback || 8)));
+          const urgent = remain <= 3 && isDangerPulse;
+
+          ctx.save();
+          // Hydraulic robotic arm extending from the right edge of the viewport
+          const armStartX = W + 24;
+          const armEndX = cx + bw * 0.5 - 6;
+          if (armStartX > armEndX - 10) {
+            const armY = cy;
+            const armH = isCompactLand ? 16 : 22;
+            // Arm shadow
+            ctx.fillStyle = 'rgba(0,0,0,0.42)';
+            ctx.fillRect(armEndX - 4, armY - armH * 0.5 + 6, armStartX - armEndX + 8, armH);
+            // Main dark steel arm shaft
+            const armG = ctx.createLinearGradient(0, armY - armH * 0.5, 0, armY + armH * 0.5);
+            armG.addColorStop(0, '#64748b');
+            armG.addColorStop(0.45, '#334155');
+            armG.addColorStop(1, '#0f172a');
+            ctx.fillStyle = armG;
+            ctx.fillRect(armEndX - 4, armY - armH * 0.5, armStartX - armEndX + 8, armH);
+            // Yellow-black hazard stripes along hydraulic arm
+            ctx.fillStyle = 'rgba(251, 191, 36, 0.55)';
+            for (let sx = armEndX + 14; sx < armStartX; sx += 26) {
+              ctx.beginPath();
+              ctx.moveTo(sx, armY - armH * 0.5 + 2);
+              ctx.lineTo(sx + 10, armY - armH * 0.5 + 2);
+              ctx.lineTo(sx + 4, armY + armH * 0.5 - 2);
+              ctx.lineTo(sx - 6, armY + armH * 0.5 - 2);
+              ctx.closePath();
+              ctx.fill();
+            }
+            // Wrist clamp joint attached to right side of electronic board
+            ctx.fillStyle = '#475569';
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(armEndX - 10, armY - armH * 0.78, 16, armH * 1.56, 4);
+            ctx.fill();
+            ctx.stroke();
+          }
+
+          // Drop shadow under electronic board
+          ctx.fillStyle = 'rgba(0,0,0,0.58)';
+          ctx.beginPath();
+          ctx.roundRect(cx - bw * 0.5 + 5, cy - bh * 0.5 + 8, bw, bh, 12);
+          ctx.fill();
+
+          // Outer steel cabinet housing
+          const cabG = ctx.createLinearGradient(cx, cy - bh * 0.5, cx, cy + bh * 0.5);
+          cabG.addColorStop(0, '#2a3441');
+          cabG.addColorStop(0.5, '#131920');
+          cabG.addColorStop(1, '#090c10');
+          ctx.fillStyle = cabG;
+          ctx.strokeStyle = urgent ? (Math.sin(fx.time * 18) > 0 ? '#ef4444' : '#f59e0b') : '#f59e0b';
+          ctx.lineWidth = urgent ? 2.8 : 2.1;
+          ctx.beginPath();
+          ctx.roundRect(cx - bw * 0.5, cy - bh * 0.5, bw, bh, 11);
+          ctx.fill();
+          ctx.stroke();
+
+          // Inner recessed CRT/LED screen
+          const pad = 6;
+          ctx.fillStyle = '#070405';
+          ctx.beginPath();
+          ctx.roundRect(cx - bw * 0.5 + pad, cy - bh * 0.5 + pad, bw - pad * 2, bh - pad * 2, 7);
+          ctx.fill();
+
+          // Header text: "THỜI GIAN CÒN LẠI CỦA ..."
+          const titleFs = isCompactLand ? 9.5 : (lm.isPortrait ? 10.5 : 11.5);
+          ctx.font = `800 ${titleFs}px Inter, monospace`;
+          ctx.fillStyle = '#fde68a';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(titleText, cx - bw * 0.10, cy - bh * 0.18, bw * 0.68);
+
+          // Countdown progress bar below title
+          const barW = bw * 0.62;
+          const barH = isCompactLand ? 5 : 7;
+          const barX = cx - bw * 0.42;
+          const barY = cy + bh * 0.14;
+          ctx.fillStyle = 'rgba(255,255,255,0.10)';
+          ctx.beginPath();
+          ctx.roundRect(barX, barY, barW, barH, 3);
+          ctx.fill();
+          ctx.fillStyle = urgent ? '#ef4444' : '#fbbf24';
+          ctx.beginPath();
+          ctx.roundRect(barX, barY, Math.max(4, barW * frac), barH, 3);
+          ctx.fill();
+
+          // Giant glowing 7-segment countdown on right inside screen
+          const numFs = isCompactLand ? 22 : (lm.isPortrait ? 26 : 30);
+          ctx.font = `900 ${numFs}px monospace`;
+          ctx.fillStyle = urgent ? '#ff4d4d' : '#ff8c42';
+          ctx.textAlign = 'right';
+          ctx.fillText(`${String(remain).padStart(2, '0')}s`, cx + bw * 0.44, cy + 1);
+
+          // Corner brass rivets
+          ctx.fillStyle = '#fbbf24';
+          [
+            [cx - bw * 0.5 + 8, cy - bh * 0.5 + 8],
+            [cx + bw * 0.5 - 8, cy - bh * 0.5 + 8],
+            [cx - bw * 0.5 + 8, cy + bh * 0.5 - 8],
+            [cx + bw * 0.5 - 8, cy + bh * 0.5 - 8]
+          ].forEach(([rx, ry]) => {
+            ctx.beginPath();
+            ctx.arc(rx, ry, 2.0, 0, Math.PI * 2);
+            ctx.fill();
+          });
+          ctx.restore();
+        };
+
+        const dealerBoardY = isCompactLand ? H * 0.44 : (lm.isPortrait ? H * 0.422 : H * 0.445);
+        const playerBoardY = isCompactLand ? H * 0.78 : (lm.isPortrait ? H * 0.755 : H * 0.74);
+        // When picking an opponent item with Adrenaline, smoothly lower the opponent's T.P.M board
+        // down to the player's tray area so stealing opponent items is unobstructed; glide back up when done!
+        fx.tpmAdrShift = fx.tpmAdrShift || 0;
+        const wantDropForAdr = !!state.adrenalinePicking;
+        fx.tpmAdrShift += ((wantDropForAdr ? 1 : 0) - fx.tpmAdrShift) * Math.min(1, step * 8.5);
+        const effDealerBoardY = dealerBoardY + (playerBoardY - dealerBoardY) * fx.tpmAdrShift;
+
+        // Opponent/Dealer side T.P.M robotic arm board
+        drawOneBoard(
+          fx.tpmDealerSlide,
+          effDealerBoardY,
+          `THỜI GIAN CÒN LẠI CỦA ${oppLabel}`,
+          state.dealerTpmSec || 8,
+          state.dealerTpmEnd || 0,
+          state.phase === 'dealer'
+        );
+        // Player side T.P.M robotic arm board (positioned clear of your own item tray so you can still tap your 1 item!)
+        drawOneBoard(
+          fx.tpmPlayerSlide,
+          playerBoardY,
+          `THỜI GIAN CÒN LẠI CỦA ${myLabel}`,
+          state.playerTpmSec || 8,
+          state.playerTpmEnd || (state.phase === 'player' && state.turnTimer > 0 ? Date.now() + state.turnTimer * 1000 : 0),
+          state.phase === 'player',
+          true
+        );
       }
 
       function drawItemAnims(dt) {
@@ -10666,6 +11096,73 @@
               ctx.restore();
             }
 
+            ctx.restore();
+          } else if (a.type === 'timer') {
+            const ex = a.extra || {};
+            const targetSec = ex.targetSec || 8;
+            const failed = !!ex.failed;
+            const elapsed = a.t;
+            const dur = a.dur || 2.35;
+            const slideIn = Math.min(1, elapsed / 0.25);
+            const slideEase = 1 - Math.pow(1 - slideIn, 3);
+            const launchP = elapsed >= dur - 0.55 ? Math.min(1, (elapsed - (dur - 0.55)) / 0.55) : 0;
+            const launchEase = launchP * launchP;
+            const dirY = isPlayer ? -1 : 1;
+            const tx = cx;
+            const ty = (isPlayer ? H * 0.56 : H * 0.36) + (1 - slideEase) * (isPlayer ? 80 : -70) + launchEase * dirY * H * 0.24;
+            const scale = (isPlayer ? 1.05 : 0.85) * (1 - launchEase * 0.32);
+            const alpha = launchP < 0.6 ? 1 : Math.max(0, (1 - launchP) / 0.4);
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.translate(tx, ty);
+            ctx.scale(scale, scale);
+            ctx.fillStyle = 'rgba(0,0,0,0.45)';
+            ctx.beginPath(); ctx.roundRect(-64, -42, 134, 92, 14); ctx.fill();
+            ctx.fillStyle = '#1e293b'; ctx.strokeStyle = failed ? '#64748b' : '#ef4444'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.roundRect(-66, -46, 132, 88, 12); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#0f0405'; ctx.beginPath(); ctx.roundRect(-50, -30, 100, 44, 6); ctx.fill();
+            const showNum = elapsed < 1.35
+              ? Math.max(targetSec, Math.round(30 - (elapsed / 1.35) * (30 - targetSec)))
+              : targetSec;
+            ctx.fillStyle = failed && elapsed >= 1.35 ? '#94a3b8' : (elapsed >= 1.35 ? '#4ade80' : '#ff6b57');
+            ctx.font = '900 30px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(failed && elapsed >= 1.35 ? 'ERR' : String(showNum).padStart(2, '0') + 's', 0, -8);
+            ctx.fillStyle = '#fde68a'; ctx.font = '800 10px Inter, sans-serif';
+            ctx.fillText(failed && elapsed >= 1.35 ? 'CHẬP MẠCH' : (elapsed >= 1.35 ? 'ĐÃ GẮN T.P.M!' : 'T.P.M // ÁP LỰC'), 0, 27);
+            ctx.restore();
+          } else if (a.type === 'glue') {
+            const ex = a.extra || {};
+            const failed = !!ex.failed;
+            const elapsed = a.t;
+            const dur = a.dur || 3.1;
+            const fadeOut = elapsed > dur - 0.45 ? Math.max(0, (dur - elapsed) / 0.45) : 1;
+            const pourP = Math.min(1, elapsed / 1.9);
+            const tilt = Math.sin(Math.min(1, elapsed / 0.65) * Math.PI * 0.5) * 1.15;
+            const fxPos = cx + (isPlayer ? 42 : -42);
+            const fyPos = (isPlayer ? H * 0.46 : H * 0.34) - Math.sin(pourP * Math.PI) * 14;
+            ctx.save();
+            ctx.globalAlpha = fadeOut;
+            if (elapsed > 0.35 && elapsed < 2.25) {
+              const streamH = Math.min(H * 0.16, (elapsed - 0.35) * 260);
+              ctx.strokeStyle = failed ? 'rgba(148,163,184,0.6)' : '#4ade80';
+              ctx.lineWidth = 7 + Math.sin(elapsed * 18) * 1.8;
+              ctx.lineCap = 'round';
+              ctx.beginPath();
+              ctx.moveTo(cx + (isPlayer ? 6 : -6), fyPos + 8);
+              ctx.lineTo(cx, fyPos + 8 + streamH);
+              ctx.stroke();
+              const pr = 12 + Math.min(18, (elapsed - 0.35) * 12);
+              ctx.fillStyle = failed ? 'rgba(100,116,139,0.45)' : 'rgba(34, 197, 94, 0.72)';
+              ctx.beginPath(); ctx.ellipse(cx, fyPos + 10 + streamH, pr, pr * 0.45, 0, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.translate(fxPos, fyPos);
+            ctx.rotate(isPlayer ? -tilt : tilt);
+            ctx.fillStyle = 'rgba(226, 232, 240, 0.42)';
+            ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2;
+            ctx.fillRect(-7, -26, 14, 14);
+            ctx.beginPath(); ctx.arc(0, 2, 20, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = failed ? '#64748b' : '#22c55e';
+            ctx.beginPath(); ctx.arc(0, 4, 16, 0.1, Math.PI - 0.1); ctx.closePath(); ctx.fill();
             ctx.restore();
           } else if (a.type === 'smoke') {
             // I.D.M (Item disabling machine): Both hands hold & operate ~3s ("Đang hack" + 0101010)
@@ -14118,6 +14615,7 @@
         drawDealer();
         drawTableItems();
         drawShotgun();
+        drawTpmRoboBoard(dt);
         drawOverhead3DLamp();
         if (state.playerCuffed && !fx.cuffEvents.some(e => e.who === 'player')) {
           const lmC = getLayoutMetrics();
@@ -14788,6 +15286,13 @@
           playerLocked: state.playerLocked,
           dealerLocked: state.dealerLocked,
           sawed: state.sawed,
+          chamberGlued: !!state.chamberGlued,
+          playerTpm: !!state.playerTpm,
+          dealerTpm: !!state.dealerTpm,
+          playerTpmSec: state.playerTpmSec || 8,
+          dealerTpmSec: state.dealerTpmSec || 8,
+          playerTpmEnd: state.playerTpmEnd || 0,
+          dealerTpmEnd: state.dealerTpmEnd || 0,
           initialLive: state.initialLive || 0,
           initialBlank: state.initialBlank || 0,
           liveLeft: rem.live,
@@ -14885,6 +15390,17 @@
         state.playerLocked = !!snap.dealerLocked;
         state.dealerLocked = !!snap.playerLocked;
         state.sawed = !!snap.sawed;
+        state.chamberGlued = !!snap.chamberGlued;
+        const _prevGuestTpm = !!state.playerTpm;
+        state.playerTpm = !!snap.dealerTpm;
+        state.dealerTpm = !!snap.playerTpm;
+        state.playerTpmSec = snap.dealerTpmSec || 8;
+        state.dealerTpmSec = snap.playerTpmSec || 8;
+        state.playerTpmEnd = snap.dealerTpmEnd || 0;
+        state.dealerTpmEnd = snap.playerTpmEnd || 0;
+        if (state.playerTpm && !_prevGuestTpm && state.phase === 'player' && !state.busy) {
+          startTurnTimerIfNeeded();
+        }
         state.playerDisabledItems = Array.isArray(snap.dealerDisabledItems) ? snap.dealerDisabledItems.slice() : [];
         state.dealerDisabledItems = Array.isArray(snap.playerDisabledItems) ? snap.playerDisabledItems.slice() : [];
         state.radarActive = !!snap.dealerRadarActive;
@@ -15111,6 +15627,36 @@
               setNarration(`${guestName} dùng Cờ Lê đảo vị trí viên đầu nòng và viên cuối hộp đạn!`);
             }
           }
+        } else if (itemId === 'timer') {
+          const sec = 8;
+          state.busy = true;
+          triggerItemAnim('timer', 'dealer', { targetSec: sec, failed: false, dur: 2.35 });
+          setNarration(`${guestName} đang gắn máy T.P.M (${sec}s · 1 đồ)...`);
+          later(() => {
+            state.playerTpm = true;
+            state.playerTpmSec = sec;
+            setNarration(`${guestName} đã gắn T.P.M! Lượt kế bạn chỉ còn ${sec}s và tối đa 1 đồ.`);
+            pvpBroadcastSync(true);
+          }, 1500);
+          later(() => {
+            state.busy = false;
+            renderUI();
+            pvpBroadcastSync(true);
+          }, 2350);
+        } else if (itemId === 'glue') {
+          state.busy = true;
+          triggerItemAnim('glue', 'dealer', { failed: false, dur: 3.1 });
+          setNarration(`${guestName} đang đổ Keo Nòng Đạn lên súng...`);
+          later(() => {
+            state.chamberGlued = true;
+            setNarration(`${guestName} đã khóa cứng viên đạn trong nòng (cấm Bia/Đảo Cực/Cờ Lê/M.X.T.Đ)!`);
+            pvpBroadcastSync(true);
+          }, 2050);
+          later(() => {
+            state.busy = false;
+            renderUI();
+            pvpBroadcastSync(true);
+          }, 3100);
         } else if (itemId === 'radar') {
           const r = remainingCounts();
           triggerItemAnim('radar', 'dealer', { live: r.live, blank: r.blank, jammed: false, dur: 5.85 });
