@@ -17349,10 +17349,14 @@
           .where('uids', 'array-contains', uid)
           .onSnapshot(async (qs) => {
             const friendIds = [];
+            const friendDocRefs = {};
             qs.forEach((doc) => {
               const uids = (doc.data().uids || []);
               const other = uids.find(x => x !== uid);
-              if (other && !friendIds.includes(other)) friendIds.push(other);
+              if (!other) return;
+              if (!friendIds.includes(other)) friendIds.push(other);
+              if (!friendDocRefs[other]) friendDocRefs[other] = [];
+              friendDocRefs[other].push(doc.ref);
             });
             fbEls.friendCount.textContent = String(friendIds.length);
             fbEls.friendList.innerHTML = '';
@@ -17370,15 +17374,42 @@
               if (!ud || !ud.exists) return;
               const f = ud.data();
               const isOnline = f.lastSeen && (Date.now() - f.lastSeen < 90000);
+              const fName = f.displayName || 'Bạn';
               const li = document.createElement('li');
               li.className = 'social-item';
-              li.innerHTML = `<span><span class="social-dot ${isOnline ? 'on' : ''}"></span><strong>${f.displayName || 'Bạn'}</strong> <span style="font-size:11px;color:#94a3b8;">${f.friendCode || ''}</span></span>`;
+              li.innerHTML = `<span><span class="social-dot ${isOnline ? 'on' : ''}"></span><strong>${fName}</strong> <span style="font-size:11px;color:#94a3b8;">${f.friendCode || ''}</span></span>`;
+              const actWrap = document.createElement('div');
+              actWrap.style.display = 'flex';
+              actWrap.style.gap = '6px';
+              actWrap.style.alignItems = 'center';
               const invBtn = document.createElement('button');
               invBtn.type = 'button';
               invBtn.className = 'social-mini-btn';
               invBtn.textContent = '🎮 Mời phòng';
               invBtn.onclick = () => sendRoomInviteToFriend(ud.id, f.displayName || 'bạn bè');
-              li.appendChild(invBtn);
+              const delBtn = document.createElement('button');
+              delBtn.type = 'button';
+              delBtn.className = 'social-mini-btn';
+              delBtn.textContent = '🗑️ Xóa';
+              delBtn.style.background = 'rgba(239,68,68,.16)';
+              delBtn.style.borderColor = 'rgba(239,68,68,.45)';
+              delBtn.style.color = '#fecaca';
+              delBtn.onclick = async () => {
+                if (!confirm(`Bạn có chắc muốn xóa kết bạn với ${fName}?`)) return;
+                delBtn.disabled = true;
+                delBtn.textContent = '...';
+                try {
+                  const refs = friendDocRefs[ud.id] || [];
+                  await Promise.all(refs.map(r => r.delete()));
+                  setFbStatus(`Đã xóa kết bạn với ${fName}.`);
+                } catch (err) {
+                  delBtn.disabled = false;
+                  delBtn.textContent = '🗑️ Xóa';
+                  setFbStatus('Không thể xóa kết bạn: ' + (err.message || err));
+                }
+              };
+              actWrap.append(invBtn, delBtn);
+              li.appendChild(actWrap);
               fbEls.friendList.appendChild(li);
             });
           });
@@ -17453,6 +17484,7 @@
 
       if (fbEls.submitBtn) {
         fbEls.submitBtn.addEventListener('click', async () => {
+          if (fbState.authSubmitting) return;
           if (!initFirebaseIfConfigured()) return;
           const name = (fbEls.nameInput.value || '').trim().replace(/\s+/g, ' ');
           const pass = fbEls.passInput.value || '';
@@ -17464,16 +17496,34 @@
             setFbStatus('Mật khẩu cần ít nhất 6 ký tự.');
             return;
           }
+          fbState.authSubmitting = true;
+          const prevLabel = fbEls.submitBtn.textContent;
+          fbEls.submitBtn.disabled = true;
+          fbEls.submitBtn.textContent = 'Đang xử lý...';
+          if (fbEls.tabLogin) fbEls.tabLogin.disabled = true;
+          if (fbEls.tabReg) fbEls.tabReg.disabled = true;
+          if (fbEls.nameInput) fbEls.nameInput.disabled = true;
+          if (fbEls.passInput) fbEls.passInput.disabled = true;
           const synthEmail = nicknameToSyntheticEmail(name);
           setFbStatus(fbState.authMode === 'register' ? 'Đang tạo tài khoản...' : 'Đang đăng nhập...');
           try {
             if (fbState.authMode === 'register') {
+              // Extra Firestore duplicate check before creating Auth account
+              if (fbState.db) {
+                try {
+                  const dup = await fbState.db.collection('users').where('displayName', '==', name).limit(1).get();
+                  if (!dup.empty) {
+                    setFbStatus('Nickname này đã có người dùng. Hãy chọn nickname khác hoặc chuyển sang Đăng nhập.');
+                    return;
+                  }
+                } catch (_) {}
+              }
               const cred = await fbState.auth.createUserWithEmailAndPassword(synthEmail, pass);
               try { localStorage.setItem('dando_last_user', name); } catch (_) {}
               await ensureUserDoc(cred.user, name);
             } else {
               await fbState.auth.signInWithEmailAndPassword(synthEmail, pass);
-            try { localStorage.setItem('dando_last_user', name); } catch (_) {}
+              try { localStorage.setItem('dando_last_user', name); } catch (_) {}
             }
           } catch (err) {
             const code = err && err.code ? err.code : '';
@@ -17484,6 +17534,14 @@
             } else {
               setFbStatus('Lỗi xác thực: ' + (err.message || err));
             }
+          } finally {
+            fbState.authSubmitting = false;
+            fbEls.submitBtn.disabled = false;
+            fbEls.submitBtn.textContent = prevLabel;
+            if (fbEls.tabLogin) fbEls.tabLogin.disabled = false;
+            if (fbEls.tabReg) fbEls.tabReg.disabled = false;
+            if (fbEls.nameInput) fbEls.nameInput.disabled = false;
+            if (fbEls.passInput) fbEls.passInput.disabled = false;
           }
         });
       }
