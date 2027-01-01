@@ -3501,6 +3501,9 @@
         <li><strong>📟 I.D.M (Item disabling machine):</strong> Quét bàn đối phương và chọn <strong>1 vật phẩm</strong> (hoặc <strong>2</strong> nếu có buff) để vô hiệu hóa đến lần nạp đạn tiếp theo. Không thể trộm món đang bị cấm ở bên <em>của bạn</em>, nhưng vẫn trộm được món chỉ bị cấm ở bên <em>đối phương</em> (và ngược lại).</li>
         <li><strong>🔧 Cờ Lê:</strong> Đảo vị trí viên đạn đầu nòng và viên cuối hộp.</li>
         <li><strong>📡 R.B.C (Remaining bullet counter):</strong> Kích hoạt HUD góc màn hình hiển thị trực tiếp số đạn Đỏ (Thật) / Xanh (Giả) còn lại cho đến khi nạp băng mới.</li>
+        <li><strong>⏱️ T.P.M (Turn Pressure Machine):</strong> Gắn bộ đếm ngược lên bàn đối thủ, giới hạn lượt kế của họ còn <strong>8 giây</strong> (cộng/trừ theo Curse/Buff nếu có) và chỉ được dùng tối đa <strong>1 vật phẩm</strong>. Hết giờ sẽ tự động <strong>bắn vào bản thân</strong>. Khi đang dùng Adrenaline, bảng đếm tự hạ xuống để dễ chọn đồ trộm.</li>
+        <li><strong>⚡ E.M.P (Máy Chớp Nhiễu):</strong> Tắt <strong>R.B.C</strong> đang bật và vô hiệu hóa toàn bộ các <strong>máy có chức năng tiết lộ đạn</strong> (R.B.C, Điện Thoại) của đối phương cho đến lần nạp đạn tiếp theo (không ảnh hưởng Kính Lúp).</li>
+        <li><strong>🩸 Dao Khế Ước:</strong> Tự hiến <strong>1 HP</strong> (cần còn ≥ 2 HP và còn ô trống) để nhận ngay tối đa <strong>+2 vật phẩm ngẫu nhiên</strong>.</li>
         <li><strong>☠️ Curse (Vô Tận):</strong> Sau mỗi 3 hiệp, rút 1 trong 3 lá Curse (<strong>100 loại</strong>) theo bạn đến khi thua.</li>
         <li><strong>✨ Buff Đặc Quyền (Vô Tận):</strong> Sau mỗi 4 hiệp, rút 1 trong 3 lá Buff (<strong>100 loại</strong>) ban đặc quyền có lợi cho bạn đến hết ván.</li>
         <li><strong>💀 Greatest Curse (Vô Tận):</strong> Sau mỗi 9 hiệp, rút 1 trong 3 lá Đại Lời Nguyền (<strong>100 loại</strong>) — cực nặng, ảnh hưởng đến cả bạn lẫn Dealer!</li>
@@ -3838,18 +3841,45 @@
               osc.connect(g); g.connect(this.ctx.destination);
               osc.start(t + o); osc.stop(t + o + 0.09);
             });
-          } else if (type === 'glue') {
+          } else if (type === 'emp') {
             const osc = this.ctx.createOscillator();
             const g = this.ctx.createGain();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(420, t);
-            osc.frequency.exponentialRampToValueAtTime(160, t + 0.22);
-            osc.frequency.exponentialRampToValueAtTime(340, t + 0.34);
-            osc.frequency.exponentialRampToValueAtTime(120, t + 0.50);
-            g.gain.setValueAtTime(0.14, t);
-            g.gain.exponentialRampToValueAtTime(0.001, t + 0.54);
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(140, t);
+            osc.frequency.exponentialRampToValueAtTime(1180, t + 0.55);
+            osc.frequency.exponentialRampToValueAtTime(85, t + 0.85);
+            g.gain.setValueAtTime(0.08, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.90);
             osc.connect(g); g.connect(this.ctx.destination);
-            osc.start(t); osc.stop(t + 0.56);
+            osc.start(t); osc.stop(t + 0.92);
+            const snap = this.ctx.createOscillator();
+            const sg = this.ctx.createGain();
+            snap.type = 'square';
+            snap.frequency.setValueAtTime(2200, t + 0.54);
+            snap.frequency.exponentialRampToValueAtTime(180, t + 0.72);
+            sg.gain.setValueAtTime(0.11, t + 0.54);
+            sg.gain.exponentialRampToValueAtTime(0.001, t + 0.74);
+            snap.connect(sg); sg.connect(this.ctx.destination);
+            snap.start(t + 0.54); snap.stop(t + 0.76);
+          } else if (type === 'blade') {
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(1600, t);
+            osc.frequency.exponentialRampToValueAtTime(320, t + 0.16);
+            g.gain.setValueAtTime(0.13, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.19);
+            osc.connect(g); g.connect(this.ctx.destination);
+            osc.start(t); osc.stop(t + 0.21);
+            const th = this.ctx.createOscillator();
+            const tg = this.ctx.createGain();
+            th.type = 'sine';
+            th.frequency.setValueAtTime(190, t + 0.14);
+            th.frequency.exponentialRampToValueAtTime(55, t + 0.36);
+            tg.gain.setValueAtTime(0.18, t + 0.14);
+            tg.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
+            th.connect(tg); tg.connect(this.ctx.destination);
+            th.start(t + 0.14); th.stop(t + 0.40);
           } else if (type === 'glass') {
             const osc = this.ctx.createOscillator();
             const g = this.ctx.createGain();
@@ -3943,9 +3973,10 @@
         wrench:     { id: 'wrench',     emoji: '🔧', name: 'Cờ Lê',     desc: 'Đảo vị trí viên đầu và viên cuối.' },
         radar:      { id: 'radar',      emoji: '📡', name: 'R.B.C',     desc: 'Remaining bullet counter — hiện số đạn Đỏ / Xanh còn lại.' },
         timer:      { id: 'timer',      emoji: '⏱️', name: 'T.P.M',     desc: 'Turn Pressure Machine — giới hạn đối thủ còn 8 giây và tối đa 1 vật phẩm ở lượt kế.' },
-        glue:       { id: 'glue',       emoji: '🧪', name: 'Keo Nòng Đạn', desc: 'Khóa cứng viên đạn hiện tại — chặn Bia, Đảo Cực, Cờ Lê và M.X.T.Đ cho đến khi bắn.' }
+        emp:        { id: 'emp',        emoji: '⚡', name: 'E.M.P',     desc: 'Máy Chớp Nhiễu — tắt R.B.C và vô hiệu hóa các máy soi đạn (R.B.C, Điện Thoại) của đối thủ đến khi nạp đạn mới.' },
+        blade:      { id: 'blade',      emoji: '🩸', name: 'Dao Khế Ước', desc: 'Tự hiến 1 HP (cần ≥ 2 HP) để nhận ngay +2 vật phẩm ngẫu nhiên.' }
       };
-      const ITEM_POOL = ['glass', 'saw', 'beer', 'cuffs', 'cig', 'inverter', 'burner', 'adrenaline', 'meds', 'vest', 'magnet', 'coin', 'dice', 'smoke', 'wrench', 'radar', 'timer', 'glue'];
+      const ITEM_POOL = ['glass', 'saw', 'beer', 'cuffs', 'cig', 'inverter', 'burner', 'adrenaline', 'meds', 'vest', 'magnet', 'coin', 'dice', 'smoke', 'wrench', 'radar', 'timer', 'emp', 'blade'];
 
       // --- Helper for Roman numerals (tiers I..VI) ---
       const ROMAN_TIER = ['', '', ' II', ' III', ' IV', ' V', ' VI'];
@@ -3981,9 +4012,10 @@
         (t) => { const p = Math.min(0.85, 0.15 + (t - 1) * 0.10); return ['dagger', 'Oán Hận Đồ',     `Bắn trúng Dealer có ${pctTxt(p)} hắn nhận thêm 1 vật phẩm.`,       { dealerRevengeItem: p }]; },
         (t) => { const p = Math.min(0.85, 0.15 + (t - 1) * 0.10); return ['bolt',   'I.D.M Lỗi',      `Máy I.D.M có ${pctTxt(p)} hack thất bại, không khóa được đồ.`,    { idmFailPct: p }]; },
         (t) => { const p = Math.min(0.85, 0.15 + (t - 1) * 0.10); return ['clock',  'T.P.M Nhiễu',    `Máy T.P.M có ${pctTxt(p)} chập mạch, không gắn được áp lực.`,     { tpmFailPct: p }]; },
-        (t) => { const p = Math.min(0.85, 0.15 + (t - 1) * 0.10); return ['drop',   'Keo Loãng',      `Keo Nòng Đạn có ${pctTxt(p)} trượt, không khóa được viên đạn.`,   { glueFailPct: p }]; },
         (t) => { const p = Math.min(0.85, 0.15 + (t - 1) * 0.10); return ['clock',  'Nhịp Đè Nặng',   `Đầu lượt có ${pctTxt(p)} tự bị ép đếm ngược 15 giây.`,             { turnTimer15: true }]; },
-        (t) => { const s = Math.min(3, Math.ceil(t / 2));         return ['bolt',   'Kim Giật Lùi',   `Khi dính T.P.M bị trừ thêm −${s} giây suy nghĩ.`,                  { tpmExtraPenaltySec: s }]; }
+        (t) => { const s = Math.min(3, Math.ceil(t / 2));         return ['bolt',   'Kim Giật Lùi',   `Khi dính T.P.M bị trừ thêm −${s} giây suy nghĩ.`,                  { tpmExtraPenaltySec: s }]; },
+        (t) => { const p = Math.min(0.85, 0.15 + (t - 1) * 0.10); return ['bolt',   'E.M.P Nhiễu Sóng',`Máy E.M.P có ${pctTxt(p)} chập mạch, không khóa được máy soi đạn.`,{ empFailPct: p }]; },
+        (t) => { const p = Math.min(0.80, 0.18 + (t - 1) * 0.10); return ['drop',   'Dao Cùn',        `Dao Khế Ước có ${pctTxt(p)} chỉ rút được tối đa 1 vật phẩm.`,      { bladeBackfirePct: p }]; }
       ];
       for (let i = 0; i < 180; i++) {
         const tier = Math.floor(i / ITEM_CURSE_TEMPLATES.length) + 1;
@@ -4034,10 +4066,12 @@
         (t) => { const s = 2 + t * 2;                              return ['Đồng Hồ Chậm',   `Thời gian chọn vật phẩm bằng Adrenaline tăng thêm +${s} giây.`,          { adrTimeBonus: s }]; },
         (t) => ['Hack Kép',         'Máy I.D.M vô hiệu hóa tối đa 2 vật phẩm mỗi lần dùng.',                  { idmDouble: true }],
         (t) => ['Kho T.P.M',        'Bắt đầu mỗi hiệp với sẵn 1 máy T.P.M.',                                  { startItem: 'timer' }],
-        (t) => ['Kho Keo Nòng',     'Bắt đầu mỗi hiệp với sẵn 1 lọ Keo Nòng Đạn.',                            { startItem: 'glue' }],
         (t) => { const s = 2 + t;                                  return ['Đồng Hồ Bền',     `Khi dính T.P.M được cộng thêm +${s} giây suy nghĩ.`,                   { tpmResistSec: s }]; },
         (t) => { const s = Math.min(3, Math.ceil(t / 2));          return ['Siêu Áp Lực',     `Máy T.P.M bạn đặt lên đối thủ rút ngắn thêm −${s} giây.`,              { tpmBonusCut: s }]; },
-        (t) => { const p = Math.min(0.65, 0.18 + (t - 1) * 0.10);  return ['Keo Siêu Bám',    `Keo Nòng Đạn có ${pctTxt(p)} giữ dính sang cả viên đạn kế tiếp.`,      { glueKeepPct: p }]; }
+        (t) => ['Kho E.M.P',        'Bắt đầu mỗi hiệp với sẵn 1 máy E.M.P.',                                  { startItem: 'emp' }],
+        (t) => ['Kho Dao Khế Ước',  'Bắt đầu mỗi hiệp với sẵn 1 Dao Khế Ước.',                                { startItem: 'blade' }],
+        (t) => { const p = Math.min(0.75, 0.18 + (t - 1) * 0.10);  return ['Khế Ước Nhân Từ', `Dao Khế Ước có ${pctTxt(p)} không tốn HP khi rút vật phẩm.`,          { bladeFreePct: p }]; },
+        (t) => { const p = Math.min(0.70, 0.15 + (t - 1) * 0.10);  return ['Huyết Lễ Dồi Dào',`Dao Khế Ước có ${pctTxt(p)} tặng thêm +1 vật phẩm (tối đa 3 món).`,     { bladeBonusItemPct: p }]; }
       ];
       for (let i = 0; i < 180; i++) {
         const tier = Math.floor(i / ITEM_BUFF_TEMPLATES.length) + 1;
@@ -4109,9 +4143,9 @@
         (t) => {                                                  return ['Cắt Sóng Di Động',`Điện Thoại chỉ soi được khi hộp đạn còn từ 3 viên trở lên.`,                { phoneMin3: true }]; },
         (t) => { const p = Math.min(0.85, 0.25 + (t - 1) * 0.10); return ['Nhiễu I.D.M',    `Mọi máy I.D.M (cả hai bên) có ${pctTxt(p)} hack thất bại.`,                { idmFailPct: p, bothIdmFail: p }]; },
         (t) => { const p = Math.min(0.85, 0.25 + (t - 1) * 0.10); return ['T.P.M Hỏng Cả Bàn',`Mọi máy T.P.M (cả hai bên) có ${pctTxt(p)} chập mạch vô tác dụng.`,      { tpmFailPct: p, bothTpmFail: p }]; },
-        (t) => { const p = Math.min(0.85, 0.25 + (t - 1) * 0.10); return ['Keo Bay Hơi',    `Mọi lọ Keo Nòng Đạn (cả hai bên) có ${pctTxt(p)} tự tan chảy.`,          { glueFailPct: p, bothGlueFail: p }]; },
-        (t) => { const p = Math.min(0.75, 0.20 + (t - 1) * 0.10); return ['Khóa Nòng Cổ',   `Mỗi lần nạp đạn có ${pctTxt(p)} viên đầu tự động bị dính keo.`,            { glueStartChance: p }]; },
-        (t) => {                                                  return ['Áp Lực Tuyệt Đối',`Cả hai bên luôn bị giới hạn thời gian lượt là 15 giây.`,                 { turnTimer15: true }]; }
+        (t) => {                                                  return ['Áp Lực Tuyệt Đối',`Cả hai bên luôn bị giới hạn thời gian lượt là 15 giây.`,                 { turnTimer15: true }]; },
+        (t) => { const p = Math.min(0.85, 0.25 + (t - 1) * 0.10); return ['E.M.P Hỏng Cả Bàn',`Mọi máy E.M.P (cả hai bên) có ${pctTxt(p)} chập mạch vô tác dụng.`,     { empFailPct: p, bothEmpFail: p }]; },
+        (t) => {                                                  return ['Huyết Thù',       `Mọi Dao Khế Ước (cả hai bên) hiến 2 HP thay vì 1 HP (giữ tối thiểu 1 HP).`,{ bothBladeExtraHp: 1 }]; }
       ];
       for (let i = 0; i < 180; i++) {
         const tier = Math.floor(i / ITEM_GC_TEMPLATES.length) + 1;
@@ -4236,13 +4270,14 @@
         spentHistory: [], // array of original shell colors ('live' | 'blank')
         topShellInverted: false, // toggled by inverter so spentHistory logs original shell color
         sawed: false,
-        chamberGlued: false,
         playerTpm: false,
         dealerTpm: false,
         playerTpmSec: 8,
         dealerTpmSec: 8,
         playerTpmEnd: 0,
         dealerTpmEnd: 0,
+        playerEmpBlocked: false,
+        dealerEmpBlocked: false,
         dealerCuffed: false,
         playerCuffed: false,
         dealerCuffReadyToBreak: false,
@@ -4932,7 +4967,10 @@
         state.turnTimer = Math.max(5, hasTpm ? baseT : (baseT + sumBuffFx('turnTimerBonus')));
         if (hasTpm) {
           state.playerTpmEnd = Date.now() + state.turnTimer * 1000;
-          if (typeof pvp !== 'undefined' && pvp.active && pvp.role === 'host') pvpBroadcastSync(true);
+          if (typeof pvp !== 'undefined' && pvp.active) {
+            if (pvp.role === 'host') pvpBroadcastSync(true);
+            else if (pvp.role === 'guest') pvpSend({ type: 'tpm_end_sync', endMs: state.playerTpmEnd });
+          }
         }
         el.turnTimerBadge.textContent = `${hasTpm ? '⏱ T.P.M ' : '⏱ '}${state.turnTimer}s`;
         el.turnTimerBadge.classList.remove('hidden');
@@ -4952,7 +4990,7 @@
             state.playerTpm = false;
             setNarration(wasTpm ? '⏱ Hết giờ T.P.M! Buộc phải Tự Bắn...' : 'Hết giờ! Ánh Nhìn buộc bạn phải Tự Bắn...');
             if (typeof pvp !== 'undefined' && pvp.active && pvp.role === 'guest') {
-              pvpSend({ type: 'pvp_action', action: 'fire', target: 'self' });
+              pvpSend({ type: 'action', action: 'shoot_self' });
             } else {
               fireShot('player', 'player');
             }
@@ -5376,8 +5414,8 @@
         // Active buffs & hint
         const buffs = [];
         if (state.sawed) buffs.push('🪚 NÒNG CƯA (×2)');
-        if (state.chamberGlued) buffs.push('🧪 NÒNG DÍNH KEO');
         if (state.playerTpm) buffs.push(`⏱ T.P.M (${state.playerTpmSec || 8}s · 1 ĐỒ)`);
+        if (state.playerEmpBlocked) buffs.push('⚡ E.M.P KHÓA MÁY SOI');
         if (state.playerVest) buffs.push('🦺 GIÁP');
         if (state.dealerCuffed) buffs.push(`⛓️ ${oppChipName} BỊ CÒNG`);
         if (state.playerCuffed) buffs.push(`⛓️ ${myChipName} BỊ CÒNG`);
@@ -5538,10 +5576,11 @@
         clearTimers();
         state.round = roundNum;
         state.sawed = false;
-        state.chamberGlued = false;
         state.playerTpm = false;
         state.dealerTpm = false;
         state.playerTpmSec = 8;
+        state.playerEmpBlocked = false;
+        state.dealerEmpBlocked = false;
         state.dealerTpmSec = 8;
         const srKeepPlayerCuff = roundNum > 1 && state.playerCuffed && !state.playerCuffReadyToBreak;
         const srKeepDealerCuff = roundNum > 1 && state.dealerCuffed && !state.dealerCuffReadyToBreak;
@@ -5679,10 +5718,11 @@
         state.phase = 'loading';
         state.busy = true;
         state.sawed = false;
-        state.chamberGlued = false;
         state.playerTpm = false;
         state.dealerTpm = false;
         state.playerTpmSec = 8;
+        state.playerEmpBlocked = false;
+        state.dealerEmpBlocked = false;
         state.dealerTpmSec = 8;
         state.playerPeeked = null;
         state.dealerKnownNext = null;
@@ -5855,10 +5895,11 @@
           // Keep item-disable effects active across revival (only cleared on reload / new round)
           state.playerPeeked = null;
           state.sawed = false;
-        state.chamberGlued = false;
         state.playerTpm = false;
         state.dealerTpm = false;
         state.playerTpmSec = 8;
+        state.playerEmpBlocked = false;
+        state.dealerEmpBlocked = false;
         state.dealerTpmSec = 8;
           state.radarActive = false;
         state.dealerRadarActive = false;
@@ -6253,10 +6294,6 @@
           let dmgReducedByLead = false;
           const keepSaw = wasSawed && shooter === 'player' && hasBuffFx('keepSawPct') && Math.random() < Math.min(0.85, sumBuffFx('keepSawPct'));
           state.sawed = keepSaw;
-          if (state.chamberGlued) {
-            state.chamberGlued = false;
-            if (typeof pvp !== 'undefined' && pvp.active && pvp.role === 'host') pvpBroadcastSync(true);
-          }
           if (shooter === 'player' && state.playerTpm) { state.playerTpm = false; state.playerTpmEnd = 0; }
           if (shooter === 'dealer' && state.dealerTpm) { state.dealerTpm = false; state.dealerTpmEnd = 0; state._dealerTpmItemsUsed = 0; }
           if (shell === 'live') {
@@ -6942,6 +6979,7 @@
             } else {
               state.dealerTpm = true;
               state.dealerTpmSec = sec;
+              state.dealerTpmEnd = 0;
               showPeekToast(`T.P.M GẮN: ${sec}s · 1 ĐỒ`, 'live', 1700);
               say(`Đã gắn T.P.M! Lượt kế đối thủ chỉ còn ${sec} giây và tối đa 1 vật phẩm.`);
               if (typeof pvp !== 'undefined' && pvp.active && pvp.role === 'host') pvpBroadcastSync(true);
@@ -6952,29 +6990,82 @@
             renderUI();
             if (typeof pvp !== 'undefined' && pvp.active && pvp.role === 'host') pvpBroadcastSync(true);
           }, 2350);
-        } else if (itemId === 'glue') {
-          const failP = Math.max(sumCurseFx('glueFailPct'), sumCurseFx('bothGlueFail'));
+        } else if (itemId === 'emp') {
+          const failP = Math.max(sumCurseFx('empFailPct'), sumCurseFx('bothEmpFail'));
           const failed = failP > 0 && Math.random() < Math.min(0.85, failP);
           state.busy = true;
-          triggerItemAnim('glue', 'player', { failed, dur: 3.1 });
-          say('Đang đổ Keo Nòng Đạn lên khoang đạn...');
+          Sound.playItem('emp');
+          triggerItemAnim('emp', 'player', { failed, dur: 2.2 });
+          say(failed ? 'Máy E.M.P đang nạp xung...' : 'Đang nạp tụ điện E.M.P — chuẩn bị phát xung nhiễu...');
           renderUI();
           later(() => {
             if (failed) {
-              showPeekToast('KEO BỊ TRƯỢT!', 'blank', 1500);
-              say('Keo loãng quá — không khóa được viên đạn trong nòng!');
+              showPeekToast('E.M.P CHẬP MẠCH!', 'blank', 1600);
+              say('Máy E.M.P bị nhiễu sóng — không vô hiệu hóa được máy soi đạn của đối thủ.');
             } else {
-              state.chamberGlued = true;
-              showPeekToast('NÒNG ĐÃ DÍNH KEO!', 'live', 1800);
-              say('Viên đạn hiện tại đã bị khóa cứng — cấm Bia, Đảo Cực, Cờ Lê & M.X.T.Đ!');
-              if (typeof pvp !== 'undefined' && pvp.active && pvp.role === 'host') pvpBroadcastSync(true);
+              state.dealerRadarActive = false;
+              state.dealerEmpBlocked = true;
+              showPeekToast('E.M.P KHÓA MÁY SOI ĐẠN!', 'blank', 1700);
+              say('Xung E.M.P tắt R.B.C và vô hiệu hóa mọi máy soi đạn (R.B.C, Điện Thoại) của đối thủ đến khi nạp đạn mới!');
+              if (typeof pvp !== 'undefined' && pvp.active && pvp.role === 'host') {
+                pvpSend({ type: 'emp_wipe' });
+                pvpBroadcastSync(true);
+              }
             }
-          }, 2050);
+          }, 1150);
           later(() => {
             state.busy = false;
             renderUI();
             if (typeof pvp !== 'undefined' && pvp.active && pvp.role === 'host') pvpBroadcastSync(true);
-          }, 3100);
+          }, 2200);
+        } else if (itemId === 'blade') {
+          state.busy = true;
+          Sound.playItem('blade');
+          const pMax = maxPlayerBag();
+          const emptySlots = Math.max(0, pMax - getOccupiedIndices(state.playerItems).length);
+          const dull = sumCurseFx('bladeBackfirePct') > 0 && Math.random() < Math.min(0.80, sumCurseFx('bladeBackfirePct'));
+          const bonus = sumBuffFx('bladeBonusItemPct') > 0 && Math.random() < Math.min(0.70, sumBuffFx('bladeBonusItemPct'));
+          const targetDraw = Math.max(1, (dull ? 1 : 2) + (bonus ? 1 : 0));
+          const drawCount = Math.min(targetDraw, emptySlots);
+          const freeHp = sumBuffFx('bladeFreePct') > 0 && Math.random() < Math.min(0.75, sumBuffFx('bladeFreePct'));
+          const hpCost = freeHp ? 0 : (1 + sumCurseFx('bothBladeExtraHp'));
+          const gained = [];
+          for (let bi = 0; bi < drawCount; bi++) {
+            gained.push(ITEM_POOL[Math.floor(Math.random() * ITEM_POOL.length)]);
+          }
+          triggerItemAnim('blade', 'player', { gained, hpCost, dur: 2.6 });
+          say(freeHp ? 'Dao Khế Ước phát sáng — Khế Ước Nhân Từ miễn trừ máu!' : `Dao Khế Ước hạ xuống — hiến ${hpCost} HP để đổi lấy vật phẩm...`);
+          renderUI();
+          later(() => {
+            if (hpCost > 0) {
+              state.playerHp = Math.max(1, state.playerHp - hpCost);
+              fx.playerHit = 0.65;
+              addFloatingText(`-${hpCost} HP`, W * 0.5, H * 0.78, '#ff5c4d');
+            } else {
+              addFloatingText('MIỄN HP!', W * 0.5, H * 0.78, '#4ade80');
+            }
+            const actuallyAdded = [];
+            gained.forEach((pick, bi) => {
+              const slotIdx = addItemToSlot(state.playerItems, pick, pMax);
+              if (slotIdx !== -1) {
+                actuallyAdded.push(pick);
+                triggerSlotAddAnim('player', slotIdx, 1, 1.9, bi * 0.14);
+              }
+            });
+            if (actuallyAdded.length > 0) {
+              const names = actuallyAdded.map(id => ITEM_DEFS[id]?.name || id).join(' & ');
+              showPeekToast(`+${actuallyAdded.length} ĐỒ: ${names}`, 'live', 1900);
+              say(`Bạn ${freeHp ? 'được miễn HP' : `hiến ${hpCost} HP`} và nhận được: ${names}!`);
+            } else {
+              say(`Bạn ${freeHp ? 'được miễn HP' : `hiến ${hpCost} HP`} nhưng khay đồ đã đầy!`);
+            }
+            if (typeof pvp !== 'undefined' && pvp.active && pvp.role === 'host') pvpBroadcastSync(true);
+          }, 1350);
+          later(() => {
+            state.busy = false;
+            renderUI();
+            if (typeof pvp !== 'undefined' && pvp.active && pvp.role === 'host') pvpBroadcastSync(true);
+          }, 2600);
         } else if (itemId === 'radar') {
           const jamP = sumCurseFx('radarNoise');
           const r = remainingCounts();
@@ -7399,20 +7490,50 @@
               if (typeof pvp !== 'undefined' && pvp.active && pvp.role === 'host') pvpBroadcastSync(true);
             }
           }, 1500);
-        } else if (itemId === 'glue') {
-          const failP = sumCurseFx('bothGlueFail');
+        } else if (itemId === 'emp') {
+          const failP = sumCurseFx('bothEmpFail');
           const failed = failP > 0 && Math.random() < Math.min(0.85, failP);
-          triggerItemAnim('glue', 'dealer', { failed, dur: 3.1 });
-          setNarration('Dealer đang đổ Keo Nòng Đạn lên súng...');
+          Sound.playItem('emp');
+          triggerItemAnim('emp', 'dealer', { failed, dur: 2.2 });
+          setNarration('Dealer đang kích hoạt máy E.M.P...');
           later(() => {
             if (failed) {
-              setNarration('Keo Nòng Đạn của Dealer bị trượt!');
+              setNarration('Máy E.M.P của Dealer bị chập mạch!');
             } else {
-              state.chamberGlued = true;
-              setNarration('Nòng súng đã dính keo — cấm Bia, Đảo Cực, Cờ Lê & M.X.T.Đ đến khi bắn!');
+              state.radarActive = false;
+              state.playerEmpBlocked = true;
+              showPeekToast('BỊ E.M.P KHÓA MÁY SOI ĐẠN!', 'live', 1700);
+              setNarration('Xung E.M.P của Dealer tắt R.B.C và vô hiệu hóa máy soi đạn (R.B.C, Điện Thoại) của bạn đến khi nạp đạn mới!');
               if (typeof pvp !== 'undefined' && pvp.active && pvp.role === 'host') pvpBroadcastSync(true);
             }
-          }, 2050);
+          }, 1150);
+        } else if (itemId === 'blade') {
+          Sound.playItem('blade');
+          const dMax = maxDealerBag();
+          const emptySlots = Math.max(0, dMax - getOccupiedIndices(state.dealerItems).length);
+          const drawCount = Math.min(2, emptySlots);
+          const hpCost = 1 + sumCurseFx('bothBladeExtraHp');
+          const gained = [];
+          for (let bi = 0; bi < drawCount; bi++) {
+            gained.push(ITEM_POOL[Math.floor(Math.random() * ITEM_POOL.length)]);
+          }
+          triggerItemAnim('blade', 'dealer', { gained, hpCost, dur: 2.6 });
+          setNarration(`Dealer dùng Dao Khế Ước — hiến ${hpCost} HP rút vật phẩm...`);
+          later(() => {
+            state.dealerHp = Math.max(1, state.dealerHp - hpCost);
+            fx.dealerHit = 0.65;
+            addFloatingText(`-${hpCost} HP`, W * 0.5, H * 0.25, '#ff5c4d');
+            let addedCnt = 0;
+            gained.forEach((pick, bi) => {
+              const slotIdx = addItemToSlot(state.dealerItems, pick, dMax);
+              if (slotIdx !== -1) {
+                addedCnt++;
+                triggerSlotAddAnim('dealer', slotIdx, 1, 1.9, bi * 0.14);
+              }
+            });
+            setNarration(`Dealer hiến ${hpCost} HP để nhận thêm +${addedCnt} vật phẩm!`);
+            if (typeof pvp !== 'undefined' && pvp.active && pvp.role === 'host') pvpBroadcastSync(true);
+          }, 1350);
         } else if (itemId === 'radar') {
           const r = remainingCounts();
           triggerItemAnim('radar', 'dealer', { live: r.live, blank: r.blank, jammed: false, dur: 5.85 });
@@ -7568,14 +7689,19 @@
 
         // 6. Saw off when guaranteed live, confident live, or threatening lethal (Hard/Original)
         const shouldSaw = (pLive === 1 || pLive >= aiCfg.sawMin || (aiCfg.sawLowHp && pLive >= 0.5 && state.playerHp <= 2)) && Math.random() < aiCfg.sawP;
+        if ((state.radarActive || state.playerPeeked !== null) && !state.playerEmpBlocked && !isItemDisabledFor('dealer', 'emp') && state.dealerItems.includes('emp')) {
+          useDealerItem('emp');
+          later(dealerThink, 2550);
+          return;
+        }
+        if (state.dealerHp >= 3 && getOccupiedIndices(state.dealerItems).length <= maxDealerBag() - 2 && !state.dealerLocked && !isItemDisabledFor('dealer', 'blade') && state.dealerItems.includes('blade') && Math.random() < 0.65) {
+          useDealerItem('blade');
+          later(dealerThink, 2950);
+          return;
+        }
         if (!state.playerTpm && state.playerItems.length >= 2 && !isItemDisabledFor('dealer', 'timer') && state.dealerItems.includes('timer')) {
           useDealerItem('timer');
           later(dealerThink, 2650);
-          return;
-        }
-        if (!state.chamberGlued && state.dealerKnownNext === 'live' && !isItemDisabledFor('dealer', 'glue') && state.dealerItems.includes('glue')) {
-          useDealerItem('glue');
-          later(dealerThink, 3400);
           return;
         }
         if (!state.sawed && shouldSaw && !isItemDisabledFor('dealer', 'saw') && state.dealerItems.includes('saw')) {
@@ -7620,7 +7746,8 @@
               if (id === 'vest') return 70;
               if (id === 'coin') return 62;
               if (id === 'timer' && !state.playerTpm && state.playerItems.length >= 2) return 76;
-              if (id === 'glue' && !state.chamberGlued && state.dealerKnownNext === 'live') return 82;
+              if (id === 'emp' && (state.radarActive || state.playerPeeked !== null)) return 79;
+              if (id === 'blade' && state.dealerHp >= 3 && getOccupiedIndices(state.dealerItems).length <= maxDealerBag() - 2) return 68;
               if (id === 'burner' || id === 'radar') return 58;
               if (id === 'dice') return 52;
               if (id === 'inverter') return 48;
@@ -8124,9 +8251,9 @@
           const stealable = state.dealerItems.filter(id => id && id !== 'adrenaline' && !isItemDisabledFor('player', id));
           if (stealable.length === 0) return true;
         }
-        if (state.chamberGlued && (itemId === 'beer' || itemId === 'inverter' || itemId === 'wrench' || itemId === 'magnet')) return true;
         if (itemId === 'timer' && state.dealerTpm) return true;
-        if (itemId === 'glue' && state.chamberGlued) return true;
+        if (state.playerEmpBlocked && (itemId === 'burner' || itemId === 'radar')) return true;
+        if (itemId === 'blade' && (state.playerHp < 2 || state.playerLocked || getOccupiedIndices(state.playerItems).length >= maxPlayerBag())) return true;
         if (itemId === 'cig' && (state.playerHp >= state.playerMaxHp || state.playerLocked || (hasCurseFx('noCigLastShell') && state.chamber.length === 1))) return true;
         return false;
       }
@@ -8414,21 +8541,51 @@
           ctx.fillStyle = Math.sin(t * 10) > 0 ? '#fbbf24' : '#451a03';
           ctx.beginPath(); ctx.arc(-6, 7.5, 2, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = '#64748b'; ctx.fillRect(0, 6.2, 9, 2.6);
-        } else if (itemId === 'glue') {
-          drop(0, 12, 14, 4.5);
-          ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.roundRect(-5, -16, 10, 5, 2); ctx.fill();
-          ctx.fillStyle = 'rgba(226, 232, 240, 0.35)'; ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.2;
-          ctx.fillRect(-3.8, -11, 7.6, 8);
-          ctx.beginPath(); ctx.arc(0, 3, 10.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#22c55e';
-          ctx.beginPath(); ctx.arc(0, 3.8, 8.6, 0.15, Math.PI - 0.15); ctx.closePath(); ctx.fill();
-          const by1 = 1 + Math.sin(t * 4) * 2.5;
-          const by2 = 5 - Math.cos(t * 3.2) * 2;
-          ctx.fillStyle = '#bbf7d0';
-          ctx.beginPath(); ctx.arc(-3, by1, 1.7, 0, Math.PI * 2); ctx.fill();
-          ctx.beginPath(); ctx.arc(3.5, by2, 1.3, 0, Math.PI * 2); ctx.fill();
-          ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.lineWidth = 1.5;
-          ctx.beginPath(); ctx.arc(-2, 1, 7.2, Math.PI * 1.15, Math.PI * 1.55); ctx.stroke();
+        } else if (itemId === 'emp') {
+          drop(0, 11, 14, 4.8);
+          const eg = ctx.createLinearGradient(-11, -6, 11, 10);
+          eg.addColorStop(0, '#475569'); eg.addColorStop(0.5, '#1e293b'); eg.addColorStop(1, '#0f172a');
+          ctx.fillStyle = eg; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.roundRect(-10, -4, 20, 15, 4); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.moveTo(-7, -4); ctx.lineTo(-9, -15); ctx.stroke();
+          ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(-9, -16, 2, 0, Math.PI * 2); ctx.fill();
+          const pulse = 0.55 + 0.45 * Math.sin(t * 7.5);
+          ctx.fillStyle = `rgba(56, 189, 248, ${pulse})`;
+          ctx.beginPath(); ctx.arc(0, -8, 6.2, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#e0f2fe';
+          ctx.beginPath(); ctx.arc(0, -8, 2.8, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#d97706'; ctx.lineWidth = 1.3;
+          ctx.beginPath(); ctx.arc(0, -8, 7.2, Math.PI, 0); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(-5, -13); ctx.lineTo(-5, -3); ctx.moveTo(5, -13); ctx.lineTo(5, -3); ctx.stroke();
+          ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(-3.5, 4, 4, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-3.5, 4); ctx.lineTo(-1.2, 2); ctx.stroke();
+          ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.roundRect(3.5, 1.5, 4.5, 5, 1.5); ctx.fill();
+        } else if (itemId === 'blade') {
+          drop(1, 12, 16, 4.5);
+          ctx.save();
+          ctx.rotate(-0.48);
+          const bg = ctx.createLinearGradient(-4, -18, 5, 2);
+          bg.addColorStop(0, '#f8fafc'); bg.addColorStop(0.55, '#94a3b8'); bg.addColorStop(1, '#475569');
+          ctx.fillStyle = bg; ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 0.8;
+          ctx.beginPath();
+          ctx.moveTo(0, -18);
+          ctx.quadraticCurveTo(5.5, -7, 3.2, 2);
+          ctx.lineTo(-3.2, 2);
+          ctx.quadraticCurveTo(-2.5, -8, 0, -18);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = 'rgba(239, 68, 68, 0.78)'; ctx.lineWidth = 1.1;
+          ctx.beginPath(); ctx.moveTo(0, -16); ctx.quadraticCurveTo(3.8, -7, 2.2, 0.5); ctx.stroke();
+          ctx.fillStyle = '#d4a03a'; ctx.strokeStyle = '#785016'; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.roundRect(-7, 1.5, 14, 3.2, 1.5); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#271410';
+          ctx.beginPath(); ctx.roundRect(-2.8, 4.5, 5.6, 11.5, 1.5); ctx.fill();
+          ctx.strokeStyle = '#b91c1c'; ctx.lineWidth = 1.2;
+          for (let wy = 6.5; wy <= 13.5; wy += 3.5) {
+            ctx.beginPath(); ctx.moveTo(-2.8, wy); ctx.lineTo(2.8, wy + 1); ctx.stroke();
+          }
+          ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(0, 17, 2.8, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
         } else if (itemId === 'radar') {
           drop(0, 11, 17, 5);
           // Military olive casing
@@ -9610,22 +9767,6 @@
         ctx.roundRect(-13.5, 90, 27, 7, 3);
         ctx.fill();
 
-        // Hardened neon-green Keo Nòng Đạn seal around shotgun chamber
-        if (state.chamberGlued) {
-          ctx.save();
-          const glueGlow = ctx.createRadialGradient(0, 4, 4, 0, 4, 24);
-          glueGlow.addColorStop(0, 'rgba(74, 222, 128, 0.85)');
-          glueGlow.addColorStop(0.6, 'rgba(34, 197, 94, 0.55)');
-          glueGlow.addColorStop(1, 'rgba(22, 163, 74, 0)');
-          ctx.fillStyle = glueGlow;
-          ctx.beginPath(); ctx.ellipse(0, 6, 22, 26, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = 'rgba(34, 197, 94, 0.72)';
-          ctx.strokeStyle = '#bbf7d0';
-          ctx.lineWidth = 1.4;
-          ctx.beginPath(); ctx.roundRect(-14.5, -6, 29, 24, 9); ctx.fill(); ctx.stroke();
-          ctx.restore();
-        }
-
         // Sawed-off jagged heated cut glow OR Brass bead front sight
         if (state.sawed) {
           ctx.strokeStyle = '#fbbf24';
@@ -10083,6 +10224,47 @@
         fx.tpmPlayerSlide = fx.tpmPlayerSlide || 0;
         const wantDealer = !!state.dealerTpm;
         const wantPlayer = !!state.playerTpm;
+        // Always auto-start and enforce Dealer/Guest T.P.M countdown even when idle (no action taken)!
+        const _isGuestNet = (typeof pvp !== 'undefined' && pvp.active && pvp.role === 'guest');
+        const _isHostNet = (typeof pvp !== 'undefined' && pvp.active && pvp.role === 'host');
+        if (wantDealer && state.phase === 'dealer' && !_isGuestNet) {
+          if (!state.dealerTpmEnd) {
+            state.dealerTpmEnd = Date.now() + (state.dealerTpmSec || 8) * 1000;
+            state._dealerTpmItemsUsed = 0;
+            if (_isHostNet) pvpBroadcastSync(true);
+          } else if (!state.busy && Date.now() >= state.dealerTpmEnd && state.chamber && state.chamber.length > 0) {
+            state.dealerTpm = false;
+            state.dealerTpmEnd = 0;
+            state._dealerTpmItemsUsed = 0;
+            setNarration('⏱ Hết giờ T.P.M! Đối thủ buộc phải bắn ngay!');
+            if (_isHostNet) pvpBroadcastSync(true);
+            fireShot('dealer', Math.random() < 0.5 ? 'player' : 'dealer');
+          }
+        }
+        // Mirror identical per-frame auto-start & auto-fire for Solo Player, Online Host, and Online Guest!
+        if (wantPlayer && state.phase === 'player' && !state.adrenalinePicking) {
+          if (!state.playerTpmEnd) {
+            const _secP = Math.max(5, (state.playerTpmSec || 8) + sumBuffFx('tpmResistSec') - sumCurseFx('tpmExtraPenaltySec'));
+            state.playerTpmEnd = Date.now() + _secP * 1000;
+            state.turnTimer = _secP;
+            if (_isHostNet) pvpBroadcastSync(true);
+            else if (_isGuestNet) pvpSend({ type: 'tpm_end_sync', endMs: state.playerTpmEnd });
+            if (!state.turnTimerInterval && typeof startTurnTimerIfNeeded === 'function') {
+              startTurnTimerIfNeeded();
+            }
+          } else if (!state.busy && Date.now() >= state.playerTpmEnd && state.chamber && state.chamber.length > 0) {
+            state.playerTpm = false;
+            state.playerTpmEnd = 0;
+            stopTurnTimer();
+            setNarration('⏱ Hết giờ T.P.M! Buộc phải Tự Bắn...');
+            if (_isGuestNet) {
+              pvpSend({ type: 'action', action: 'shoot_self' });
+            } else {
+              if (_isHostNet) pvpBroadcastSync(true);
+              fireShot('player', 'player');
+            }
+          }
+        }
         fx.tpmDealerSlide += ((wantDealer ? 1 : 0) - fx.tpmDealerSlide) * Math.min(1, step * 7.5);
         fx.tpmPlayerSlide += ((wantPlayer ? 1 : 0) - fx.tpmPlayerSlide) * Math.min(1, step * 7.5);
         if (fx.tpmDealerSlide < 0.015 && fx.tpmPlayerSlide < 0.015) return;
@@ -10223,7 +10405,13 @@
           ctx.font = `900 ${numFs}px monospace`;
           ctx.fillStyle = urgent ? '#ff4d4d' : '#ff8c42';
           ctx.textAlign = 'right';
-          ctx.fillText(`${String(remain).padStart(2, '0')}s`, cx + bw * 0.44, cy + 1);
+          const waitingTurn = !endMs || endMs <= 0;
+          ctx.fillText(`${String(remain).padStart(2, '0')}s`, cx + bw * 0.44, waitingTurn ? (cy - 4) : (cy + 1));
+          if (waitingTurn) {
+            ctx.font = `700 ${isCompactLand ? 7.5 : 8.5}px Inter, sans-serif`;
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillText('CHỜ LƯỢT', cx + bw * 0.44, cy + (isCompactLand ? 13 : 16));
+          }
 
           // Corner brass rivets
           ctx.fillStyle = '#fbbf24';
@@ -11118,51 +11306,152 @@
             ctx.scale(scale, scale);
             ctx.fillStyle = 'rgba(0,0,0,0.45)';
             ctx.beginPath(); ctx.roundRect(-64, -42, 134, 92, 14); ctx.fill();
-            ctx.fillStyle = '#1e293b'; ctx.strokeStyle = failed ? '#64748b' : '#ef4444'; ctx.lineWidth = 3;
+            ctx.fillStyle = '#1e293b'; ctx.strokeStyle = failed ? '#64748b' : (!isPlayer ? '#475569' : '#ef4444'); ctx.lineWidth = 3;
             ctx.beginPath(); ctx.roundRect(-66, -46, 132, 88, 12); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = '#0f0405'; ctx.beginPath(); ctx.roundRect(-50, -30, 100, 44, 6); ctx.fill();
-            const showNum = elapsed < 1.35
-              ? Math.max(targetSec, Math.round(30 - (elapsed / 1.35) * (30 - targetSec)))
-              : targetSec;
-            ctx.fillStyle = failed && elapsed >= 1.35 ? '#94a3b8' : (elapsed >= 1.35 ? '#4ade80' : '#ff6b57');
-            ctx.font = '900 30px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            ctx.fillText(failed && elapsed >= 1.35 ? 'ERR' : String(showNum).padStart(2, '0') + 's', 0, -8);
-            ctx.fillStyle = '#fde68a'; ctx.font = '800 10px Inter, sans-serif';
-            ctx.fillText(failed && elapsed >= 1.35 ? 'CHẬP MẠCH' : (elapsed >= 1.35 ? 'ĐÃ GẮN T.P.M!' : 'T.P.M // ÁP LỰC'), 0, 27);
+            if (!isPlayer) {
+              // Opponent holds T.P.M facing inward — viewer sees the rear steel casing
+              ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.6;
+              ctx.beginPath(); ctx.roundRect(-54, -34, 108, 46, 6); ctx.fill(); ctx.stroke();
+              // Cooling vent louvers
+              ctx.fillStyle = '#1e293b';
+              for (let vi = 0; vi < 4; vi++) {
+                ctx.beginPath(); ctx.roundRect(-42, -26 + vi * 9, 84, 4, 2); ctx.fill();
+              }
+              // Spec plate & status LED on rear panel
+              ctx.fillStyle = '#64748b'; ctx.font = '800 9px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+              ctx.fillText('T.P.M // UNIT', 0, 22);
+              ctx.fillStyle = '#475569'; ctx.font = '700 7.5px monospace';
+              ctx.fillText('REAR PANEL', 0, 33);
+              // Amber activity LED
+              const ledOn = elapsed < 1.35 ? (Math.sin(elapsed * 16) > 0) : !failed;
+              ctx.fillStyle = failed && elapsed >= 1.35 ? '#ef4444' : (ledOn ? '#f59e0b' : '#451a03');
+              ctx.beginPath(); ctx.arc(48, 26, 3.6, 0, Math.PI * 2); ctx.fill();
+              // Corner hex screws
+              [[-56, -36], [56, -36], [-56, 32], [56, 32]].forEach(([sx0, sy0]) => {
+                ctx.fillStyle = '#64748b'; ctx.beginPath(); ctx.arc(sx0, sy0, 2.4, 0, Math.PI * 2); ctx.fill();
+              });
+            } else {
+              ctx.fillStyle = '#0f0405'; ctx.beginPath(); ctx.roundRect(-50, -30, 100, 44, 6); ctx.fill();
+              const showNum = elapsed < 1.35
+                ? Math.max(targetSec, Math.round(30 - (elapsed / 1.35) * (30 - targetSec)))
+                : targetSec;
+              ctx.fillStyle = failed && elapsed >= 1.35 ? '#94a3b8' : (elapsed >= 1.35 ? '#4ade80' : '#ff6b57');
+              ctx.font = '900 30px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+              ctx.fillText(failed && elapsed >= 1.35 ? 'ERR' : String(showNum).padStart(2, '0') + 's', 0, -8);
+              ctx.fillStyle = '#fde68a'; ctx.font = '800 10px Inter, sans-serif';
+              ctx.fillText(failed && elapsed >= 1.35 ? 'CHẬP MẠCH' : (elapsed >= 1.35 ? 'ĐÃ GẮN T.P.M!' : 'T.P.M // ÁP LỰC'), 0, 27);
+            }
             ctx.restore();
-          } else if (a.type === 'glue') {
-            const ex = a.extra || {};
-            const failed = !!ex.failed;
+          } else if (a.type === 'emp') {
             const elapsed = a.t;
-            const dur = a.dur || 3.1;
-            const fadeOut = elapsed > dur - 0.45 ? Math.max(0, (dur - elapsed) / 0.45) : 1;
-            const pourP = Math.min(1, elapsed / 1.9);
-            const tilt = Math.sin(Math.min(1, elapsed / 0.65) * Math.PI * 0.5) * 1.15;
-            const fxPos = cx + (isPlayer ? 42 : -42);
-            const fyPos = (isPlayer ? H * 0.46 : H * 0.34) - Math.sin(pourP * Math.PI) * 14;
+            const dur = a.dur || 2.2;
+            const slideIn = Math.min(1, elapsed / 0.25);
+            const slideEase = 1 - Math.pow(1 - slideIn, 3);
+            const fadeOut = elapsed > dur - 0.35 ? Math.max(0, (dur - elapsed) / 0.35) : 1;
+            const pulseT = elapsed >= 0.95 && elapsed <= 1.75 ? (elapsed - 0.95) / 0.80 : -1;
+            const devX = cx;
+            const devY = (isPlayer ? H * 0.56 : H * 0.36) + (1 - slideEase) * (isPlayer ? 80 : -70);
+            const scale = isPlayer ? 1.06 : 0.86;
+
+            if (pulseT >= 0) {
+              const ringR = pulseT * Math.max(W, H) * 0.65;
+              ctx.save();
+              ctx.globalAlpha = (1 - pulseT) * 0.42;
+              ctx.strokeStyle = '#7dd3fc';
+              ctx.lineWidth = 6 * (1 - pulseT) + 2;
+              ctx.beginPath(); ctx.arc(devX, devY, ringR, 0, Math.PI * 2); ctx.stroke();
+              if (pulseT < 0.22) {
+                ctx.fillStyle = `rgba(224, 242, 254, ${(0.22 - pulseT) * 1.4})`;
+                ctx.fillRect(0, 0, W, H);
+              }
+              ctx.fillStyle = 'rgba(56, 189, 248, 0.55)';
+              for (let si = 0; si < 6; si++) {
+                const sy = ((si * 137 + Math.floor(elapsed * 900)) % Math.max(10, Math.floor(H)));
+                ctx.fillRect(0, sy, W, 2.5);
+              }
+              ctx.restore();
+            }
+
             ctx.save();
             ctx.globalAlpha = fadeOut;
-            if (elapsed > 0.35 && elapsed < 2.25) {
-              const streamH = Math.min(H * 0.16, (elapsed - 0.35) * 260);
-              ctx.strokeStyle = failed ? 'rgba(148,163,184,0.6)' : '#4ade80';
-              ctx.lineWidth = 7 + Math.sin(elapsed * 18) * 1.8;
-              ctx.lineCap = 'round';
-              ctx.beginPath();
-              ctx.moveTo(cx + (isPlayer ? 6 : -6), fyPos + 8);
-              ctx.lineTo(cx, fyPos + 8 + streamH);
-              ctx.stroke();
-              const pr = 12 + Math.min(18, (elapsed - 0.35) * 12);
-              ctx.fillStyle = failed ? 'rgba(100,116,139,0.45)' : 'rgba(34, 197, 94, 0.72)';
-              ctx.beginPath(); ctx.ellipse(cx, fyPos + 10 + streamH, pr, pr * 0.45, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.translate(devX, devY);
+            ctx.scale(scale, scale);
+            ctx.fillStyle = 'rgba(0,0,0,0.45)';
+            ctx.beginPath(); ctx.roundRect(-62, -40, 128, 86, 14); ctx.fill();
+            ctx.fillStyle = '#1e293b'; ctx.strokeStyle = !isPlayer ? '#475569' : '#38bdf8'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.roundRect(-64, -44, 128, 84, 12); ctx.fill(); ctx.stroke();
+            if (!isPlayer) {
+              ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.6;
+              ctx.beginPath(); ctx.roundRect(-52, -32, 104, 44, 6); ctx.fill(); ctx.stroke();
+              ctx.fillStyle = '#1e293b';
+              for (let vi = 0; vi < 4; vi++) {
+                ctx.beginPath(); ctx.roundRect(-40, -24 + vi * 9, 80, 4, 2); ctx.fill();
+              }
+              ctx.fillStyle = '#64748b'; ctx.font = '800 9px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+              ctx.fillText('E.M.P // UNIT', 0, 21);
+              ctx.fillStyle = '#475569'; ctx.font = '700 7.5px monospace';
+              ctx.fillText('REAR PANEL', 0, 32);
+              const ledOn = elapsed < 0.95 ? (Math.sin(elapsed * 22) > 0) : true;
+              ctx.fillStyle = ledOn ? '#38bdf8' : '#082f49';
+              ctx.beginPath(); ctx.arc(46, 25, 3.6, 0, Math.PI * 2); ctx.fill();
+              [[-54, -34], [54, -34], [-54, 30], [54, 30]].forEach(([sx0, sy0]) => {
+                ctx.fillStyle = '#64748b'; ctx.beginPath(); ctx.arc(sx0, sy0, 2.4, 0, Math.PI * 2); ctx.fill();
+              });
+            } else {
+              ctx.fillStyle = '#082f49'; ctx.beginPath(); ctx.roundRect(-48, -28, 96, 42, 6); ctx.fill();
+              const charge = Math.min(1, elapsed / 0.95);
+              ctx.fillStyle = '#38bdf8';
+              ctx.fillRect(-42, -16, 84 * charge, 14);
+              ctx.strokeStyle = '#bae6fd'; ctx.lineWidth = 1.4;
+              ctx.strokeRect(-42, -16, 84, 14);
+              ctx.fillStyle = '#e0f2fe'; ctx.font = '900 10px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+              ctx.fillText(elapsed >= 0.95 ? ((a.extra && a.extra.failed) ? 'CHẬP MẠCH!' : 'KHÓA MÁY SOI ĐẠN!') : 'E.M.P // NẠP XUNG', 0, 26);
             }
-            ctx.translate(fxPos, fyPos);
-            ctx.rotate(isPlayer ? -tilt : tilt);
-            ctx.fillStyle = 'rgba(226, 232, 240, 0.42)';
-            ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2;
-            ctx.fillRect(-7, -26, 14, 14);
-            ctx.beginPath(); ctx.arc(0, 2, 20, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = failed ? '#64748b' : '#22c55e';
-            ctx.beginPath(); ctx.arc(0, 4, 16, 0.1, Math.PI - 0.1); ctx.closePath(); ctx.fill();
+            ctx.restore();
+          } else if (a.type === 'blade') {
+            const ex = a.extra || {};
+            const gained = ex.gained || [];
+            const elapsed = a.t;
+            const dur = a.dur || 2.6;
+            const fadeOut = elapsed > dur - 0.4 ? Math.max(0, (dur - elapsed) / 0.4) : 1;
+            const slashP = elapsed >= 0.55 && elapsed <= 1.25 ? (elapsed - 0.55) / 0.70 : -1;
+            const bx = cx;
+            const by = (isPlayer ? H * 0.56 : H * 0.35) + (elapsed < 0.55 ? (1 - elapsed / 0.55) * 45 : 0);
+
+            ctx.save();
+            ctx.globalAlpha = fadeOut;
+            if (slashP >= 0) {
+              ctx.strokeStyle = `rgba(239, 68, 68, ${(1 - slashP) * 0.9})`;
+              ctx.lineWidth = 6 * (1 - slashP) + 2;
+              ctx.beginPath();
+              ctx.arc(bx, by + 6, 56, -Math.PI * 0.85, -Math.PI * 0.85 + slashP * Math.PI * 1.1);
+              ctx.stroke();
+            }
+            ctx.save();
+            ctx.translate(bx, by);
+            const rot = elapsed < 0.55 ? -0.9 : (elapsed < 1.25 ? -0.9 + slashP * 1.85 : 0.95);
+            ctx.rotate(isPlayer ? rot : -rot);
+            ctx.scale(isPlayer ? 2.1 : 1.65, isPlayer ? 2.1 : 1.65);
+            ctx.fillStyle = '#cbd5e1'; ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 0.8;
+            ctx.beginPath();
+            ctx.moveTo(0, -18); ctx.quadraticCurveTo(5.5, -7, 3.2, 2); ctx.lineTo(-3.2, 2); ctx.quadraticCurveTo(-2.5, -8, 0, -18);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#d4a03a'; ctx.beginPath(); ctx.roundRect(-7, 1.5, 14, 3.2, 1.5); ctx.fill();
+            ctx.fillStyle = '#271410'; ctx.beginPath(); ctx.roundRect(-2.8, 4.5, 5.6, 11.5, 1.5); ctx.fill();
+            ctx.restore();
+
+            if (elapsed >= 1.25) {
+              const popP = Math.min(1, (elapsed - 1.25) / 0.45);
+              ctx.fillStyle = '#fecaca'; ctx.font = '900 12px Inter, sans-serif'; ctx.textAlign = 'center';
+              const _hpC = (a.extra && typeof a.extra.hpCost === 'number') ? a.extra.hpCost : 1;
+              const _hpTxt = _hpC === 0 ? 'MIỄN HP' : `-${_hpC} HP`;
+              ctx.fillText(gained.length > 0 ? `${_hpTxt}  →  +${gained.length} VẬT PHẨM` : `${_hpTxt} (KHAY ĐẦY)`, bx, by - 58);
+              gained.forEach((gid, gi) => {
+                const ox = (gi - (gained.length - 1) / 2) * 58;
+                const oy = by - 22 - Math.sin(popP * Math.PI * 0.5) * 14;
+                if (typeof draw3DItemModel === 'function') draw3DItemModel(gid, bx + ox, oy, 1.15 * popP, elapsed, false);
+              });
+            }
             ctx.restore();
           } else if (a.type === 'smoke') {
             // I.D.M (Item disabling machine): Both hands hold & operate ~3s ("Đang hack" + 0101010)
@@ -15286,9 +15575,10 @@
           playerLocked: state.playerLocked,
           dealerLocked: state.dealerLocked,
           sawed: state.sawed,
-          chamberGlued: !!state.chamberGlued,
           playerTpm: !!state.playerTpm,
           dealerTpm: !!state.dealerTpm,
+          playerEmpBlocked: !!state.playerEmpBlocked,
+          dealerEmpBlocked: !!state.dealerEmpBlocked,
           playerTpmSec: state.playerTpmSec || 8,
           dealerTpmSec: state.dealerTpmSec || 8,
           playerTpmEnd: state.playerTpmEnd || 0,
@@ -15360,6 +15650,7 @@
         if (el.activeGreatOverlay) el.activeGreatOverlay.classList.add('hidden');
         state.round = snap.round;
         // Mirror Host's dealer seat as Guest's local player seat
+        const _prevGuestPhase = state.phase;
         state.phase = snap.phase === 'dealer' ? 'player' : snap.phase === 'player' ? 'dealer' : snap.phase;
         const _guestInLocalModal = !!(fx.idmSeq || fx.burnerSeq);
         state.busy = _guestInLocalModal ? true : ((state.phase === 'player') ? !snap.guestCanAct : !!snap.busy);
@@ -15390,16 +15681,19 @@
         state.playerLocked = !!snap.dealerLocked;
         state.dealerLocked = !!snap.playerLocked;
         state.sawed = !!snap.sawed;
-        state.chamberGlued = !!snap.chamberGlued;
         const _prevGuestTpm = !!state.playerTpm;
         state.playerTpm = !!snap.dealerTpm;
         state.dealerTpm = !!snap.playerTpm;
+        state.playerEmpBlocked = !!snap.dealerEmpBlocked;
+        state.dealerEmpBlocked = !!snap.playerEmpBlocked;
         state.playerTpmSec = snap.dealerTpmSec || 8;
         state.dealerTpmSec = snap.playerTpmSec || 8;
         state.playerTpmEnd = snap.dealerTpmEnd || 0;
         state.dealerTpmEnd = snap.playerTpmEnd || 0;
-        if (state.playerTpm && !_prevGuestTpm && state.phase === 'player' && !state.busy) {
+        if (state.playerTpm && state.phase === 'player' && !state.busy && (!state.turnTimerInterval || _prevGuestPhase !== 'player' || !_prevGuestTpm)) {
           startTurnTimerIfNeeded();
+        } else if (!state.playerTpm && _prevGuestTpm) {
+          stopTurnTimer();
         }
         state.playerDisabledItems = Array.isArray(snap.dealerDisabledItems) ? snap.dealerDisabledItems.slice() : [];
         state.dealerDisabledItems = Array.isArray(snap.playerDisabledItems) ? snap.playerDisabledItems.slice() : [];
@@ -15630,11 +15924,13 @@
         } else if (itemId === 'timer') {
           const sec = 8;
           state.busy = true;
+          Sound.playItem('timer');
           triggerItemAnim('timer', 'dealer', { targetSec: sec, failed: false, dur: 2.35 });
           setNarration(`${guestName} đang gắn máy T.P.M (${sec}s · 1 đồ)...`);
           later(() => {
             state.playerTpm = true;
             state.playerTpmSec = sec;
+            state.playerTpmEnd = 0;
             setNarration(`${guestName} đã gắn T.P.M! Lượt kế bạn chỉ còn ${sec}s và tối đa 1 đồ.`);
             pvpBroadcastSync(true);
           }, 1500);
@@ -15643,20 +15939,55 @@
             renderUI();
             pvpBroadcastSync(true);
           }, 2350);
-        } else if (itemId === 'glue') {
+        } else if (itemId === 'emp') {
           state.busy = true;
-          triggerItemAnim('glue', 'dealer', { failed: false, dur: 3.1 });
-          setNarration(`${guestName} đang đổ Keo Nòng Đạn lên súng...`);
+          Sound.playItem('emp');
+          triggerItemAnim('emp', 'dealer', { dur: 2.2 });
+          setNarration(`${guestName} đang nạp tụ điện E.M.P...`);
           later(() => {
-            state.chamberGlued = true;
-            setNarration(`${guestName} đã khóa cứng viên đạn trong nòng (cấm Bia/Đảo Cực/Cờ Lê/M.X.T.Đ)!`);
+            state.radarActive = false;
+            state.playerEmpBlocked = true;
+            showPeekToast('BỊ E.M.P KHÓA MÁY SOI ĐẠN!', 'live', 1700);
+            setNarration(`${guestName} phóng xung E.M.P — tắt R.B.C và vô hiệu hóa máy soi đạn (R.B.C, Điện Thoại) của bạn đến khi nạp đạn mới!`);
             pvpBroadcastSync(true);
-          }, 2050);
+          }, 1150);
           later(() => {
             state.busy = false;
             renderUI();
             pvpBroadcastSync(true);
-          }, 3100);
+          }, 2200);
+        } else if (itemId === 'blade') {
+          state.busy = true;
+          Sound.playItem('blade');
+          const dMax = maxDealerBag();
+          const emptySlots = Math.max(0, dMax - getOccupiedIndices(state.dealerItems).length);
+          const drawCount = Math.min(2, emptySlots);
+          const gained = [];
+          for (let bi = 0; bi < drawCount; bi++) {
+            gained.push(ITEM_POOL[Math.floor(Math.random() * ITEM_POOL.length)]);
+          }
+          triggerItemAnim('blade', 'dealer', { gained, dur: 2.6 });
+          setNarration(`${guestName} dùng Dao Khế Ước — hiến 1 HP đổi lấy vật phẩm...`);
+          later(() => {
+            state.dealerHp = Math.max(1, state.dealerHp - 1);
+            fx.dealerHit = 0.65;
+            addFloatingText('-1 HP', W * 0.5, H * 0.25, '#ff5c4d');
+            let addedCnt = 0;
+            gained.forEach((pick, bi) => {
+              const slotIdx = addItemToSlot(state.dealerItems, pick, dMax);
+              if (slotIdx !== -1) {
+                addedCnt++;
+                triggerSlotAddAnim('dealer', slotIdx, 1, 1.9, bi * 0.14);
+              }
+            });
+            setNarration(`${guestName} hiến 1 HP và nhận được +${addedCnt} vật phẩm!`);
+            pvpBroadcastSync(true);
+          }, 1350);
+          later(() => {
+            state.busy = false;
+            renderUI();
+            pvpBroadcastSync(true);
+          }, 2600);
         } else if (itemId === 'radar') {
           const r = remainingCounts();
           triggerItemAnim('radar', 'dealer', { live: r.live, blank: r.blank, jammed: false, dur: 5.85 });
@@ -15820,6 +16151,16 @@
               removeItemAtSlot(state.dealerItems, idx);
               setNarration(`${getPvpOppLabel('Đối thủ')} đã dùng Điện Thoại nghe lén hộp đạn...`);
               renderUI();
+              pvpBroadcastSync(true);
+              return;
+            }
+            if (state.dealerEmpBlocked && (itemId === 'burner' || itemId === 'radar')) {
+              pvpSend({ type: 'secret', text: 'Máy soi đạn (R.B.C / Điện Thoại) đang bị E.M.P vô hiệu hóa đến khi nạp đạn mới!' });
+              pvpBroadcastSync(true);
+              return;
+            }
+            if (itemId === 'blade' && (state.dealerHp < 2 || state.dealerLocked || getOccupiedIndices(state.dealerItems).length >= maxDealerBag())) {
+              pvpSend({ type: 'secret', text: 'Không thể dùng Dao Khế Ước (cần ≥ 2 HP và còn ô trống)!' });
               pvpBroadcastSync(true);
               return;
             }
@@ -16180,6 +16521,9 @@
               el.restartBtn.disabled = false;
             }
             triggerPvpRematchIfReady();
+          } else if (msg.type === 'tpm_end_sync' && pvp.role === 'host') {
+            state.dealerTpmEnd = Number(msg.endMs) || 0;
+            pvpBroadcastSync(true);
           } else if (msg.type === 'action' && pvp.role === 'host') {
             handleHostIncomingAction(msg);
           } else if (msg.type === 'sync' && pvp.role === 'guest') {
@@ -16212,6 +16556,11 @@
               isGuestOnline: true, slotIndex: -1, fromAdrenaline: !!msg.fromAdrenaline
             };
             setNarration('Mở máy I.D.M (trộm) — nhấn vào màn hình để chọn vật phẩm cấm!');
+            renderUI();
+          } else if (msg.type === 'emp_wipe' && pvp.role === 'guest') {
+            state.radarActive = false;
+            state.playerEmpBlocked = true;
+            showPeekToast('BỊ E.M.P KHÓA MÁY SOI ĐẠN!', 'live', 1700);
             renderUI();
           } else if (msg.type === 'guest_radar_toast' && pvp.role === 'guest') {
             state.radarActive = true;
